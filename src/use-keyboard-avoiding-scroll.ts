@@ -1,0 +1,284 @@
+import { useCallback, useRef } from 'react'
+import { LayoutChangeEvent } from 'react-native'
+import {
+	type FocusedInputLayoutChangedEvent,
+	useKeyboardHandler,
+	useReanimatedFocusedInput,
+	useReanimatedKeyboardAnimation,
+	useWindowDimensions,
+} from 'react-native-keyboard-controller'
+import Animated, {
+	scrollTo,
+	useAnimatedReaction,
+	useAnimatedRef,
+	useAnimatedStyle,
+	useScrollOffset,
+	useSharedValue,
+} from 'react-native-reanimated'
+import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets'
+import {
+	type FocusedField,
+	type KeyboardAvoidingEffect,
+	type KeyboardAvoidingEvent,
+	type KeyboardAvoidingWaitReason,
+	createInitialKeyboardAvoidingState,
+	reduceKeyboardAvoidingScroll,
+} from './keyboard-avoiding-scroll-reducer'
+
+/**
+ * Whether a `wait` re-measures the focused input before its `resume`. No
+ * wait counts frames: the reducer resumes on the layout reports themselves
+ * and checks the measured numbers (see `KeyboardAvoidingWaitReason`).
+ */
+const REMEASURES_FOCUS: Record<KeyboardAvoidingWaitReason, boolean> = {
+	// The new field's position is unknown until it is re-measured.
+	focusRemeasure: true,
+	// A resized field may also have moved with the new content height.
+	contentSized: true,
+	// The viewport, children or spacer changed; the field did not move.
+	layoutChanged: false,
+}
+
+type UseKeyboardAvoidingScrollParams = {
+	bottomOffset: number
+}
+
+export function useKeyboardAvoidingScroll({
+	bottomOffset,
+}: UseKeyboardAvoidingScrollParams) {
+	const { send, scrollViewAnimatedRef, spacerStyle } =
+		useKeyboardAvoidingActor({ bottomOffset })
+
+	const handleLayout = useCallback(
+		(event: LayoutChangeEvent) => {
+			send({
+				type: 'viewport',
+				height: event.nativeEvent.layout.height,
+			})
+		},
+		[send],
+	)
+
+	const handleChildrenLayout = useCallback(
+		(event: LayoutChangeEvent) => {
+			send({
+				type: 'childrenLaidOut',
+				height: event.nativeEvent.layout.height,
+			})
+		},
+		[send],
+	)
+
+	const handleSpacerLayout = useCallback(
+		(event: LayoutChangeEvent) => {
+			send({
+				type: 'spacerLaidOut',
+				height: event.nativeEvent.layout.height,
+			})
+		},
+		[send],
+	)
+
+	const handleContentSizeChange = useCallback(
+		(_width: number, height: number) => {
+			send({ type: 'contentSized', height })
+		},
+		[send],
+	)
+
+	return {
+		handleChildrenLayout,
+		handleContentSizeChange,
+		handleLayout,
+		handleSpacerLayout,
+		scrollViewAnimatedRef,
+		spacerStyle,
+	}
+}
+
+/**
+ * Runs the keyboard avoiding reducer on the UI thread and carries out its
+ * effects.
+ *
+ * Thread hops:
+ * - Keyboard frames and focus changes are observed on the UI thread and
+ * dispatched directly.
+ * - Layout callbacks arrive on the JS thread and hop to the UI thread through
+ *   `send`.
+ * - A `scrollTo` effect runs on the UI thread. A `wait` effect hops to the JS
+ *   thread, re-measures the focused input if `REMEASURES_FOCUS` says so, then
+ *   hops back as a `resume` event.
+ */
+function useKeyboardAvoidingActor({
+	bottomOffset,
+}: UseKeyboardAvoidingScrollParams) {
+	const { height: windowHeight } = useWindowDimensions()
+	const { input, update: updateFocusedInputAsync } =
+		useReanimatedFocusedInput()
+	const { height: reanimatedKeyboardHeight, progress: keyboardProgress } =
+		useReanimatedKeyboardAnimation()
+	const scrollViewAnimatedRef = useAnimatedRef<Animated.ScrollView>()
+
+	const scrollOffset = useScrollOffset(scrollViewAnimatedRef)
+	const machineState = useSharedValue(createInitialKeyboardAvoidingState())
+	const publishResumeOnUIRef = useRef<
+		(reason: KeyboardAvoidingWaitReason) => void
+	>(() => {})
+
+	const resume = useCallback((waitReason: KeyboardAvoidingWaitReason) => {
+		publishResumeOnUIRef.current(waitReason)
+	}, [])
+
+	const remeasureThenResumeAsync = useCallback(
+		async (waitReason: KeyboardAvoidingWaitReason) => {
+			try {
+				await updateFocusedInputAsync()
+				resume(waitReason)
+			} catch {
+				// The original callback wrapper swallowed this rejection.
+			}
+		},
+		[resume, updateFocusedInputAsync],
+	)
+
+	/** Carries out one `wait` effect as `REMEASURES_FOCUS` describes. */
+	const scheduleWaitOnJS = useCallback(
+		(waitReason: KeyboardAvoidingWaitReason) => {
+			if (REMEASURES_FOCUS[waitReason]) {
+				void remeasureThenResumeAsync(waitReason)
+				return
+			}
+			resume(waitReason)
+		},
+		[remeasureThenResumeAsync, resume],
+	)
+
+	const runEffectOnUI = useCallback((effect: KeyboardAvoidingEffect) => {
+		'worklet'
+
+		switch (effect.type) {
+			case 'scrollTo':
+				scrollTo(
+					scrollViewAnimatedRef,
+					0,
+					effect.y,
+					effect.shouldAnimate,
+				)
+				return
+			case 'wait':
+				scheduleOnRN(scheduleWaitOnJS, effect.reason)
+				return
+			default: {
+				const _never: never = effect
+				return _never
+			}
+		}
+	}, [scheduleWaitOnJS, scrollViewAnimatedRef])
+
+	const dispatchOnUI = useCallback((event: KeyboardAvoidingEvent) => {
+		'worklet'
+
+		const result = reduceKeyboardAvoidingScroll(
+			machineState.value,
+			event,
+			{ bottomOffset, windowHeight },
+		)
+		machineState.value = result.state
+		for (const effect of result.effects) {
+			runEffectOnUI(effect)
+		}
+	}, [bottomOffset, machineState, runEffectOnUI, windowHeight])
+
+	const publishResumeOnUI = useCallback((waitReason: KeyboardAvoidingWaitReason) => {
+		'worklet'
+
+		dispatchOnUI({
+			type: 'resume',
+			waitReason,
+			scrollY: scrollOffset.value,
+			focused: toFocusedField(input.value),
+		})
+	}, [dispatchOnUI, input, scrollOffset])
+
+	// The callbacks form a cycle: scheduleWaitOnJS -> publishResumeOnUI ->
+	// dispatchOnUI -> runEffectOnUI -> scheduleWaitOnJS. scheduleWaitOnJS is
+	// created first, so it cannot list publishResumeOnUI as a dependency. It
+	// reads this ref instead, which is refreshed on every render.
+	publishResumeOnUIRef.current = reason => {
+		scheduleOnUI(publishResumeOnUI, reason)
+	}
+
+	const send = useCallback(
+		(event: KeyboardAvoidingEvent) => {
+			scheduleOnUI(dispatchOnUI, event)
+		},
+		[dispatchOnUI],
+	)
+
+	useAnimatedReaction(
+		() => ({
+			height: Math.abs(reanimatedKeyboardHeight.value),
+			progress: keyboardProgress.value,
+		}),
+		current => {
+			dispatchOnUI({
+				type: 'keyboard',
+				height: current.height,
+				progress: current.progress,
+				scrollY: scrollOffset.value,
+				focused: toFocusedField(input.value),
+			})
+		},
+	)
+
+	useAnimatedReaction(
+		() => input.value,
+		current => {
+			dispatchOnUI({
+				type: 'focus',
+				focused: toFocusedField(current),
+				scrollY: scrollOffset.value,
+			})
+		},
+	)
+
+	// `onStart` carries the destination height before any frame moves, on both
+	// platforms. The frames above carry the current height, which on Android
+	// only reaches the destination at the end of the animation.
+	useKeyboardHandler(
+		{
+			onStart: event => {
+				'worklet'
+				dispatchOnUI({
+					type: 'keyboardWillMove',
+					targetHeight: event.height,
+					scrollY: scrollOffset.value,
+					focused: toFocusedField(input.value),
+				})
+			},
+		},
+		[dispatchOnUI, input, scrollOffset],
+	)
+
+	const spacerStyle = useAnimatedStyle(() => ({
+		height: machineState.value.spacer.height,
+	}))
+
+	return { send, scrollViewAnimatedRef, spacerStyle }
+}
+
+function toFocusedField(
+	focused: FocusedInputLayoutChangedEvent | null,
+): FocusedField | null {
+	'worklet'
+
+	if (focused === null) {
+		return null
+	}
+
+	return {
+		target: focused.target,
+		absoluteY: focused.layout.absoluteY,
+		height: focused.layout.height,
+	}
+}

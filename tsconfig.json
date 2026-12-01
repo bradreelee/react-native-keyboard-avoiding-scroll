@@ -1,0 +1,22 @@
+{
+  "extends": "@react-native/typescript-config",
+  "compilerOptions": {
+    "types": [
+      "jest"
+    ],
+    "strict": true,
+    "paths": {
+      "react-native-keyboard-avoiding-scroll": [
+        "./src/index.ts"
+      ]
+    }
+  },
+  "include": [
+    "src",
+    "example"
+  ],
+  "exclude": [
+    "**/node_modules",
+    "lib"
+  ]
+}
