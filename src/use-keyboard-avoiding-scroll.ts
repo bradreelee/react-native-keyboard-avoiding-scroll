@@ -1,5 +1,5 @@
 import { useCallback, useRef } from 'react'
-import { LayoutChangeEvent } from 'react-native'
+import { findNodeHandle, type LayoutChangeEvent } from 'react-native'
 import {
 	type FocusedInputLayoutChangedEvent,
 	useKeyboardHandler,
@@ -46,17 +46,18 @@ type UseKeyboardAvoidingScrollParams = {
 export function useKeyboardAvoidingScroll({
 	bottomOffset,
 }: UseKeyboardAvoidingScrollParams) {
-	const { send, scrollViewAnimatedRef, spacerStyle } =
+	const { send, scrollViewAnimatedRef, spacerStyle, syncScrollViewTarget } =
 		useKeyboardAvoidingActor({ bottomOffset })
 
 	const handleLayout = useCallback(
 		(event: LayoutChangeEvent) => {
+			syncScrollViewTarget()
 			send({
 				type: 'viewport',
 				height: event.nativeEvent.layout.height,
 			})
 		},
-		[send],
+		[send, syncScrollViewTarget],
 	)
 
 	const handleChildrenLayout = useCallback(
@@ -120,6 +121,23 @@ function useKeyboardAvoidingActor({
 	const scrollViewAnimatedRef = useAnimatedRef<Animated.ScrollView>()
 
 	const scrollOffset = useScrollOffset(scrollViewAnimatedRef)
+	/**
+	 * Native tag of this ScrollView. keyboard-controller reports the tag of
+	 * the ScrollView that holds the focused input, so inputs inside any other
+	 * ScrollView (another screen still mounted in a stack, a modal) are seen
+	 * as no focus at all and never move this one.
+	 */
+	const scrollViewTarget = useSharedValue<number | null>(null)
+	const syncScrollViewTarget = useCallback(() => {
+		scrollViewTarget.value = findNodeHandle(scrollViewAnimatedRef.current)
+	}, [scrollViewAnimatedRef, scrollViewTarget])
+	const ownFocusedField = useCallback(
+		(focused: FocusedInputLayoutChangedEvent | null) => {
+			'worklet'
+			return toFocusedField(focused, scrollViewTarget.value)
+		},
+		[scrollViewTarget],
+	)
 	const machineState = useSharedValue(createInitialKeyboardAvoidingState())
 	const publishResumeOnUIRef = useRef<
 		(reason: KeyboardAvoidingWaitReason) => void
@@ -196,9 +214,9 @@ function useKeyboardAvoidingActor({
 			type: 'resume',
 			waitReason,
 			scrollY: scrollOffset.value,
-			focused: toFocusedField(input.value),
+			focused: ownFocusedField(input.value),
 		})
-	}, [dispatchOnUI, input, scrollOffset])
+	}, [dispatchOnUI, input, ownFocusedField, scrollOffset])
 
 	// The callbacks form a cycle: scheduleWaitOnJS -> publishResumeOnUI ->
 	// dispatchOnUI -> runEffectOnUI -> scheduleWaitOnJS. scheduleWaitOnJS is
@@ -226,7 +244,7 @@ function useKeyboardAvoidingActor({
 				height: current.height,
 				progress: current.progress,
 				scrollY: scrollOffset.value,
-				focused: toFocusedField(input.value),
+				focused: ownFocusedField(input.value),
 			})
 		},
 	)
@@ -236,7 +254,7 @@ function useKeyboardAvoidingActor({
 		current => {
 			dispatchOnUI({
 				type: 'focus',
-				focused: toFocusedField(current),
+				focused: ownFocusedField(current),
 				scrollY: scrollOffset.value,
 			})
 		},
@@ -253,24 +271,29 @@ function useKeyboardAvoidingActor({
 					type: 'keyboardWillMove',
 					targetHeight: event.height,
 					scrollY: scrollOffset.value,
-					focused: toFocusedField(input.value),
+					focused: ownFocusedField(input.value),
 				})
 			},
 		},
-		[dispatchOnUI, input, scrollOffset],
+		[dispatchOnUI, input, ownFocusedField, scrollOffset],
 	)
 
 	const spacerStyle = useAnimatedStyle(() => ({
 		height: machineState.value.spacer.height,
 	}))
 
-	return { send, scrollViewAnimatedRef, spacerStyle }
+	return { send, scrollViewAnimatedRef, spacerStyle, syncScrollViewTarget }
 }
 
 function toFocusedField(
 	focused: FocusedInputLayoutChangedEvent | null,
+	scrollViewTarget: number | null,
 ): FocusedField | null {
 	'worklet'
+
+	if (focused !== null && focused.parentScrollViewTarget !== scrollViewTarget) {
+		return null
+	}
 
 	if (focused === null) {
 		return null

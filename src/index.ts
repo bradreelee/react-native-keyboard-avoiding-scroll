@@ -1,6 +1,7 @@
 export {
 	KeyboardAvoidingScroll,
 	type KeyboardAvoidingScrollProps,
+	type KeyboardAvoidingScrollRef,
 } from './KeyboardAvoidingScroll'
 export { useKeyboardAvoidingScroll } from './use-keyboard-avoiding-scroll'
 export {

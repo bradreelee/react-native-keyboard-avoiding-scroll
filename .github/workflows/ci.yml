@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    name: ${{ matrix.peers }} peers
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The versions the example and the manual QA run on.
+          - peers: tested
+            install: ''
+          # The lowest versions the peerDependencies allow.
+          - peers: minimum
+            install: >-
+              react@19.0.0
+              react-native@0.79.6
+              react-native-reanimated@4.1.0
+              react-native-worklets@0.5.0
+              react-native-keyboard-controller@1.20.0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - if: matrix.install != ''
+        run: npm install --no-save --legacy-peer-deps --ignore-scripts ${{ matrix.install }}
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build

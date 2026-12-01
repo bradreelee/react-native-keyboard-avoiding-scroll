@@ -33,9 +33,13 @@ Peer dependencies (install them if your app does not have them yet):
 | ---------------------------------- | ---------- |
 | `react`                            | `>=19.0.0` |
 | `react-native`                     | `>=0.79.0` |
-| `react-native-reanimated`          | `>=4.0.0`  |
+| `react-native-reanimated`          | `>=4.1.0`  |
 | `react-native-worklets`            | `>=0.5.0`  |
-| `react-native-keyboard-controller` | `>=1.22.0` |
+| `react-native-keyboard-controller` | `>=1.20.0` |
+
+CI type-checks, tests and builds against both ends of these ranges. Only the
+tested versions (React Native 0.86, Reanimated 4.6, Worklets 0.12,
+keyboard-controller 1.22) have also been checked by hand on devices.
 
 Follow the setup of each: the Reanimated/Worklets Babel plugin, and
 `KeyboardProvider` from react-native-keyboard-controller at the app root.
@@ -61,16 +65,18 @@ export function App() {
 
 ### Props
 
-| Prop                    | Type                                      | Default | Description                                                         |
-| ----------------------- | ----------------------------------------- | ------- | ------------------------------------------------------------------- |
-| `bottomOffset`          | `number`                                  | `16`    | Space to keep between the focused input and the keyboard top.       |
-| `contentContainerStyle` | `StyleProp<ViewStyle>`                    |         | Style of the view that wraps the children.                          |
-| `style`                 | `StyleProp<ViewStyle>`                    |         | Style of the outer view.                                            |
-| `onLayout`              | `(event: LayoutChangeEvent) => void`      |         | Forwarded from the ScrollView.                                      |
-| `onContentSizeChange`   | `(width: number, height: number) => void` |         | Forwarded from the ScrollView. The height includes the spacer.      |
+All `ScrollView` props are passed through, except the ones listed under
+[Supported scope](#supported-scope). On top of them:
 
-Not supported yet: `stickyHeaderIndices` (the children are wrapped in one
-view), a forwarded ref, and other ScrollView props.
+| Prop                    | Type                                     | Default | Description                                                    |
+| ----------------------- | ---------------------------------------- | ------- | -------------------------------------------------------------- |
+| `bottomOffset`          | `number`                                 | `16`    | Space to keep between the focused input and the keyboard top.  |
+| `contentContainerStyle` | `StyleProp<ViewStyle>`                   |         | Style of the view that wraps the children.                     |
+| `style`                 | `StyleProp<ViewStyle>`                   |         | Style of the outer view.                                       |
+| `scrollViewStyle`       | `StyleProp<ViewStyle>`                   |         | Style of the ScrollView itself.                                |
+| `ref`                   | `Ref<KeyboardAvoidingScrollRef>`         |         | The underlying `Animated.ScrollView` (`scrollTo`, `scrollToEnd`). |
+
+`onContentSizeChange` reports a height that includes the keyboard spacer.
 
 ### The reducer
 
@@ -99,6 +105,26 @@ It has three phases:
 - `awaitingScrollRange`: the target is known but the content cannot scroll
   that far yet; the spacer grows and the reducer waits for the layout to
   include it.
+
+## Supported scope
+
+Not supported yet:
+
+- `FlatList`, `SectionList` and other virtualized lists. Only a ScrollView
+  with its children rendered is supported.
+- `horizontal`, `stickyHeaderIndices` and `StickyHeaderComponent`: the
+  children are wrapped in one view, so sticky header indices would point at
+  the wrong view.
+- `automaticallyAdjustKeyboardInsets`: always off, so iOS does not avoid the
+  keyboard a second time.
+- Inputs inside a nested ScrollView. Only inputs whose closest ScrollView is
+  this one move it; others are ignored, the same as in
+  react-native-keyboard-controller's `KeyboardAwareScrollView`.
+- Caret tracking in a tall multiline input. The bottom edge of the input is
+  what is kept above the keyboard, not the caret. On iOS the system keeps the
+  caret visible anyway (checked with a 30-line input); on Android this has
+  not been checked.
+- Web, since react-native-keyboard-controller does not support it.
 
 ## Example
 

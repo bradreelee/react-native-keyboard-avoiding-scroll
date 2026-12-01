@@ -1,15 +1,45 @@
-import { useCallback, useState, type ReactNode } from 'react'
+import {
+	useCallback,
+	useState,
+	type ComponentRef,
+	type ReactNode,
+	type Ref,
+} from 'react'
 import {
 	StyleSheet,
 	View,
 	type LayoutChangeEvent,
+	type ScrollViewProps,
 	type StyleProp,
 	type ViewStyle,
 } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { useKeyboardAvoidingScroll } from './use-keyboard-avoiding-scroll'
 
-export type KeyboardAvoidingScrollProps = {
+/**
+ * ScrollView props this component cannot honour:
+ * - `horizontal`: keyboard avoidance is vertical only.
+ * - `stickyHeaderIndices`, `StickyHeaderComponent`: the children are wrapped
+ *   in one view, so every index would point at the wrong view.
+ * - `automaticallyAdjustKeyboardInsets`: iOS would avoid the keyboard a
+ *   second time on top of this component.
+ * - `contentContainerStyle`: redefined below; it styles the children wrapper.
+ */
+type OmittedScrollViewProps =
+	| 'horizontal'
+	| 'stickyHeaderIndices'
+	| 'StickyHeaderComponent'
+	| 'automaticallyAdjustKeyboardInsets'
+	| 'contentContainerStyle'
+	| 'children'
+	| 'style'
+
+export type KeyboardAvoidingScrollRef = ComponentRef<typeof Animated.ScrollView>
+
+export type KeyboardAvoidingScrollProps = Omit<
+	ScrollViewProps,
+	OmittedScrollViewProps
+> & {
 	/** Distance in points to keep between the focused input and the keyboard top. */
 	bottomOffset?: number
 	children: ReactNode
@@ -17,26 +47,26 @@ export type KeyboardAvoidingScrollProps = {
 	contentContainerStyle?: StyleProp<ViewStyle>
 	/** Style of the outer view that holds the ScrollView. */
 	style?: StyleProp<ViewStyle>
-	onLayout?: (event: LayoutChangeEvent) => void
-	onContentSizeChange?: (width: number, height: number) => void
+	/** Style of the ScrollView itself. */
+	scrollViewStyle?: StyleProp<ViewStyle>
+	/** The underlying Animated.ScrollView, for `scrollTo`, `scrollToEnd` and so on. */
+	ref?: Ref<KeyboardAvoidingScrollRef>
 }
 
 const DEFAULT_BOTTOM_OFFSET = 16
 
-/**
- * A ScrollView that keeps the focused input above the keyboard.
- *
- * `stickyHeaderIndices` is left out on purpose. Sticky header indices count
- * the content container's direct children, but here the children are wrapped
- * in one view, so every index would point at the wrong view.
- */
+/** A ScrollView that keeps the focused input above the keyboard. */
 export function KeyboardAvoidingScroll({
 	bottomOffset = DEFAULT_BOTTOM_OFFSET,
 	children,
 	contentContainerStyle,
 	style,
+	scrollViewStyle,
 	onLayout,
 	onContentSizeChange,
+	ref,
+	scrollEventThrottle = 16,
+	...scrollViewProps
 }: KeyboardAvoidingScrollProps) {
 	const {
 		handleChildrenLayout,
@@ -50,6 +80,18 @@ export function KeyboardAvoidingScroll({
 	})
 
 	const [viewportHeight, setViewportHeight] = useState(0)
+
+	const combinedRef = useCallback(
+		(node: KeyboardAvoidingScrollRef | null) => {
+			scrollViewAnimatedRef(node)
+			if (typeof ref === 'function') {
+				ref(node)
+			} else if (ref) {
+				ref.current = node
+			}
+		},
+		[ref, scrollViewAnimatedRef],
+	)
 
 	const handleLayout = useCallback(
 		(event: LayoutChangeEvent) => {
@@ -71,10 +113,11 @@ export function KeyboardAvoidingScroll({
 	return (
 		<View style={[styles.container, style]}>
 			<Animated.ScrollView
-				ref={scrollViewAnimatedRef}
+				{...scrollViewProps}
+				ref={combinedRef}
 				automaticallyAdjustKeyboardInsets={false}
-				scrollEventThrottle={16}
-				style={styles.scrollView}
+				scrollEventThrottle={scrollEventThrottle}
+				style={[styles.scrollView, scrollViewStyle]}
 				contentContainerStyle={styles.contentContainer}
 				onLayout={handleLayout}
 				onContentSizeChange={handleContentSizeChange}>
