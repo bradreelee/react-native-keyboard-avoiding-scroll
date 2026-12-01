@@ -72,7 +72,12 @@ export type KeyboardAvoidingWaitReason =
 
 export type KeyboardAvoidingEffect =
 	| { type: 'scrollTo'; y: number; shouldAnimate: boolean }
-	| { type: 'wait'; reason: KeyboardAvoidingWaitReason }
+	| {
+			type: 'wait'
+			reason: KeyboardAvoidingWaitReason
+			/** Set on a `focusRemeasure` wait; its resume must carry it back. */
+			requestId?: number
+	  }
 
 export type KeyboardAvoidingEvent =
 	| {
@@ -97,6 +102,8 @@ export type KeyboardAvoidingEvent =
 	| {
 			type: 'resume'
 			waitReason: KeyboardAvoidingWaitReason
+			/** The `requestId` of the wait this resume answers, if it had one. */
+			requestId?: number
 			scrollY: number
 			focused: FocusedField | null
 	  }
@@ -118,7 +125,16 @@ export type KeyboardAvoidingEnv = {
  */
 type KeyboardAvoidingPhase =
 	| { type: 'stable' }
-	| { type: 'awaitingFocusMeasurement'; pendingScroll: PendingScroll }
+	| {
+			type: 'awaitingFocusMeasurement'
+			pendingScroll: PendingScroll
+			/**
+			 * Which focus measurement ends this wait. Focus can move again before
+			 * the previous measurement returns; that late resume must not end the
+			 * wait for the field focused after it.
+			 */
+			requestId: number
+	  }
 	| { type: 'awaitingScrollRange'; pendingScroll: PendingScroll }
 
 /** The scroll a waiting phase will run when its wait ends. */
@@ -170,6 +186,8 @@ export type KeyboardAvoidingState = {
 	focusSample: FocusSampleState
 	snapshot: ScrollSnapshot | null
 	phase: KeyboardAvoidingPhase
+	/** The last `requestId` given to a focus wait. */
+	focusRequestId: number
 }
 
 type ReducerStep = {
@@ -198,6 +216,7 @@ export function createInitialKeyboardAvoidingState(): KeyboardAvoidingState {
 		focusSample: { type: 'unobserved' },
 		snapshot: null,
 		phase: { type: 'stable' },
+		focusRequestId: 0,
 	}
 }
 
@@ -611,6 +630,7 @@ function requestScroll(
 						shouldAnimate,
 						keyboardHeight,
 					),
+					requestId: phase.requestId,
 				},
 			},
 			effects: [],
@@ -659,10 +679,12 @@ function waitForFocusRemeasure(
 		env,
 	)
 	const next = applySpacerHeight(state, geometry.spacerHeight)
+	const requestId = state.focusRequestId + 1
 
 	return {
 		state: {
 			...next,
+			focusRequestId: requestId,
 			phase: {
 				type: 'awaitingFocusMeasurement',
 				pendingScroll: updatePendingScroll(
@@ -670,9 +692,10 @@ function waitForFocusRemeasure(
 					true,
 					keyboardHeight,
 				),
+				requestId,
 			},
 		},
-		effects: [{ type: 'wait', reason: 'focusRemeasure' }],
+		effects: [{ type: 'wait', reason: 'focusRemeasure', requestId }],
 	}
 }
 
@@ -714,12 +737,24 @@ function resumeWaitingScroll(
 	scrollY: number,
 	focused: FocusedField | null,
 	waitReason: KeyboardAvoidingWaitReason,
+	requestId: number | undefined,
 	env: KeyboardAvoidingEnv,
 ): ReducerStep {
 	'worklet'
 
 	const phase = state.phase
 	if (phase.type === 'stable') {
+		return { state, effects: [] }
+	}
+
+	// A focus measurement only ends the focus wait it was requested for. One
+	// that comes back after focus moved again is stale, and the measurement
+	// for the newer field is still on its way.
+	if (
+		waitReason === 'focusRemeasure' &&
+		(phase.type !== 'awaitingFocusMeasurement' ||
+			requestId !== phase.requestId)
+	) {
 		return { state, effects: [] }
 	}
 
@@ -1131,6 +1166,7 @@ export function reduceKeyboardAvoidingScroll(
 				event.scrollY,
 				event.focused,
 				event.waitReason,
+				event.requestId,
 				env,
 			)
 		default:

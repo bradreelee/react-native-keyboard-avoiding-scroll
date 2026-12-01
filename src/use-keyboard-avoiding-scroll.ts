@@ -140,18 +140,21 @@ function useKeyboardAvoidingActor({
 	)
 	const machineState = useSharedValue(createInitialKeyboardAvoidingState())
 	const publishResumeOnUIRef = useRef<
-		(reason: KeyboardAvoidingWaitReason) => void
+		(reason: KeyboardAvoidingWaitReason, requestId?: number) => void
 	>(() => {})
 
-	const resume = useCallback((waitReason: KeyboardAvoidingWaitReason) => {
-		publishResumeOnUIRef.current(waitReason)
-	}, [])
+	const resume = useCallback(
+		(waitReason: KeyboardAvoidingWaitReason, requestId?: number) => {
+			publishResumeOnUIRef.current(waitReason, requestId)
+		},
+		[],
+	)
 
 	const remeasureThenResumeAsync = useCallback(
-		async (waitReason: KeyboardAvoidingWaitReason) => {
+		async (waitReason: KeyboardAvoidingWaitReason, requestId?: number) => {
 			try {
 				await updateFocusedInputAsync()
-				resume(waitReason)
+				resume(waitReason, requestId)
 			} catch {
 				// The original callback wrapper swallowed this rejection.
 			}
@@ -161,12 +164,12 @@ function useKeyboardAvoidingActor({
 
 	/** Carries out one `wait` effect as `REMEASURES_FOCUS` describes. */
 	const scheduleWaitOnJS = useCallback(
-		(waitReason: KeyboardAvoidingWaitReason) => {
+		(waitReason: KeyboardAvoidingWaitReason, requestId?: number) => {
 			if (REMEASURES_FOCUS[waitReason]) {
-				void remeasureThenResumeAsync(waitReason)
+				void remeasureThenResumeAsync(waitReason, requestId)
 				return
 			}
-			resume(waitReason)
+			resume(waitReason, requestId)
 		},
 		[remeasureThenResumeAsync, resume],
 	)
@@ -184,7 +187,7 @@ function useKeyboardAvoidingActor({
 				)
 				return
 			case 'wait':
-				scheduleOnRN(scheduleWaitOnJS, effect.reason)
+				scheduleOnRN(scheduleWaitOnJS, effect.reason, effect.requestId)
 				return
 			default: {
 				const _never: never = effect
@@ -207,12 +210,16 @@ function useKeyboardAvoidingActor({
 		}
 	}, [bottomOffset, machineState, runEffectOnUI, windowHeight])
 
-	const publishResumeOnUI = useCallback((waitReason: KeyboardAvoidingWaitReason) => {
+	const publishResumeOnUI = useCallback((
+		waitReason: KeyboardAvoidingWaitReason,
+		requestId: number | undefined,
+	) => {
 		'worklet'
 
 		dispatchOnUI({
 			type: 'resume',
 			waitReason,
+			requestId,
 			scrollY: scrollOffset.value,
 			focused: ownFocusedField(input.value),
 		})
@@ -222,8 +229,8 @@ function useKeyboardAvoidingActor({
 	// dispatchOnUI -> runEffectOnUI -> scheduleWaitOnJS. scheduleWaitOnJS is
 	// created first, so it cannot list publishResumeOnUI as a dependency. It
 	// reads this ref instead, which is refreshed on every render.
-	publishResumeOnUIRef.current = reason => {
-		scheduleOnUI(publishResumeOnUI, reason)
+	publishResumeOnUIRef.current = (reason, requestId) => {
+		scheduleOnUI(publishResumeOnUI, reason, requestId)
 	}
 
 	const send = useCallback(

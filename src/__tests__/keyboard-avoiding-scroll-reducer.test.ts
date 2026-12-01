@@ -420,9 +420,11 @@ describe('moving focus to another input while the keyboard is open', () => {
 		})
 		expect(scrolls(layoutResume)).toEqual([])
 
+		const focusWait = moved.find(effect => effect.type === 'wait')
 		const measured = r.send({
 			type: 'resume',
 			waitReason: 'focusRemeasure',
+			requestId: focusWait?.type === 'wait' ? focusWait.requestId : undefined,
 			scrollY: 0,
 			focused: FIELD_LOW,
 		})
