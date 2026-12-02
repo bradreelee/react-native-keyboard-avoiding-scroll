@@ -70,7 +70,7 @@ All `ScrollView` props are passed through, except the ones listed under
 
 | Prop                    | Type                                     | Default | Description                                                    |
 | ----------------------- | ---------------------------------------- | ------- | -------------------------------------------------------------- |
-| `bottomOffset`          | `number`                                 | `16`    | Space to keep between the focused input and the keyboard top.  |
+| `bottomOffset`          | `number`                                 | `16`    | Space to keep between the focused input and the keyboard top. A larger value while the keyboard is open scrolls the input up again. |
 | `contentContainerStyle` | `StyleProp<ViewStyle>`                   |         | Style of the view that wraps the children.                     |
 | `style`                 | `StyleProp<ViewStyle>`                   |         | Style of the outer view.                                       |
 | `scrollViewStyle`       | `StyleProp<ViewStyle>`                   |         | Style of the ScrollView itself.                                |
@@ -95,6 +95,26 @@ import { ScrollView } from 'react-native-gesture-handler'
 The component must render a ScrollView and forward its ref to it. Its own
 props are passed through, and `ref` takes the type of its ref. Define it at
 module level: a different component remounts the ScrollView.
+
+### A bottomOffset that changes
+
+`bottomOffset` can follow a measured view, such as a CTA button above the
+keyboard:
+
+```tsx
+const [ctaHeight, setCtaHeight] = useState(0)
+
+<KeyboardAvoidingScroll bottomOffset={16 + ctaHeight}>…</KeyboardAvoidingScroll>
+<KeyboardStickyView>
+	<CtaButton onLayout={e => setCtaHeight(e.nativeEvent.layout.height)} />
+</KeyboardStickyView>
+```
+
+When the offset grows while the keyboard is open, the focused input scrolls
+up again. When it shrinks, nothing scrolls on purpose. If the CTA takes
+layout space below the ScrollView, as above, a shorter CTA makes the
+ScrollView taller and the ScrollView may clamp its offset: the content then
+moves down together with the CTA top, and the input stays above it.
 
 ### The reducer
 

@@ -2,6 +2,7 @@ import {
 	createInitialKeyboardAvoidingState,
 	reduceKeyboardAvoidingScroll,
 	type KeyboardAvoidingEffect,
+	type KeyboardAvoidingEnv,
 	type KeyboardAvoidingEvent,
 	type KeyboardAvoidingState,
 } from '../keyboard-avoiding-scroll-reducer'
@@ -24,6 +25,8 @@ const NEEDED_SCROLL = 256
 const BASE_CONTENT = 800
 
 type Run = {
+	/** Tests that change `bottomOffset` replace it; every later event uses it. */
+	env: KeyboardAvoidingEnv
 	state: KeyboardAvoidingState
 	effects: KeyboardAvoidingEffect[]
 	send: (event: KeyboardAvoidingEvent) => KeyboardAvoidingEffect[]
@@ -31,10 +34,11 @@ type Run = {
 
 function run(): Run {
 	const r: Run = {
+		env: ENV,
 		state: createInitialKeyboardAvoidingState(),
 		effects: [],
 		send(event) {
-			const step = reduceKeyboardAvoidingScroll(r.state, event, ENV)
+			const step = reduceKeyboardAvoidingScroll(r.state, event, r.env)
 			r.state = step.state
 			r.effects = step.effects
 			return step.effects
@@ -325,10 +329,11 @@ describe('a scroll the content cannot reach yet', () => {
 
 	test('trusts the content height before the children wrapper has laid out', () => {
 		const r: Run = {
+			env: ENV,
 			state: createInitialKeyboardAvoidingState(),
 			effects: [],
 			send(event) {
-				const step = reduceKeyboardAvoidingScroll(r.state, event, ENV)
+				const step = reduceKeyboardAvoidingScroll(r.state, event, r.env)
 				r.state = step.state
 				r.effects = step.effects
 				return step.effects
@@ -430,6 +435,102 @@ describe('moving focus to another input while the keyboard is open', () => {
 		})
 		expect(scrolls(measured)).toEqual([
 			{ type: 'scrollTo', y: NEEDED_SCROLL, shouldAnimate: true },
+		])
+	})
+})
+
+describe('bottomOffset changing while the keyboard is open', () => {
+	// A 60pt CTA measured after the input was avoided: the input must now end
+	// at 500 - 76 = 424, so the target is 740 - 424 = 316.
+	const RAISED_OFFSET = ENV.bottomOffset + 60
+	const RAISED_SCROLL = NEEDED_SCROLL + 60
+
+	test('a larger offset grows the spacer, then scrolls up animated', () => {
+		const r = openOverLowField()
+		r.env = { ...ENV, bottomOffset: RAISED_OFFSET }
+
+		expect(
+			r.send({ type: 'bottomOffsetChanged', scrollY: NEEDED_SCROLL }),
+		).toEqual([])
+		expect(r.state.spacer.height).toBe(RAISED_SCROLL)
+
+		r.send({ type: 'spacerLaidOut', height: RAISED_SCROLL })
+		const sized = r.send({
+			type: 'contentSized',
+			height: BASE_CONTENT + RAISED_SCROLL,
+		})
+		expect(waits(sized)).toEqual(['contentSized'])
+
+		const resumed = r.send({
+			type: 'resume',
+			waitReason: 'contentSized',
+			scrollY: NEEDED_SCROLL,
+			focused: { ...FIELD_LOW, absoluteY: FIELD_LOW.absoluteY - NEEDED_SCROLL },
+		})
+		expect(scrolls(resumed)).toEqual([
+			{ type: 'scrollTo', y: RAISED_SCROLL, shouldAnimate: true },
+		])
+		expect(r.state.phase).toEqual({ type: 'stable' })
+	})
+
+	test('scrolls at once when the range already covers the new target', () => {
+		const r = openOverLowField()
+		r.send({ type: 'childrenLaidOut', height: BASE_CONTENT + 1000 })
+		r.send({
+			type: 'contentSized',
+			height: BASE_CONTENT + 1000 + NEEDED_SCROLL,
+		})
+		r.env = { ...ENV, bottomOffset: RAISED_OFFSET }
+
+		expect(
+			scrolls(r.send({ type: 'bottomOffsetChanged', scrollY: NEEDED_SCROLL })),
+		).toEqual([{ type: 'scrollTo', y: RAISED_SCROLL, shouldAnimate: true }])
+	})
+
+	test('a smaller offset leaves the view where it is', () => {
+		const r = openOverLowField()
+		r.env = { ...ENV, bottomOffset: 0 }
+
+		expect(
+			r.send({ type: 'bottomOffsetChanged', scrollY: NEEDED_SCROLL }),
+		).toEqual([])
+		expect(r.state.spacer.height).toBe(NEEDED_SCROLL)
+	})
+
+	test('does nothing while the keyboard is closed', () => {
+		const r = run()
+		r.send({ type: 'focus', focused: FIELD_LOW, scrollY: 0 })
+		r.env = { ...ENV, bottomOffset: RAISED_OFFSET }
+
+		expect(r.send({ type: 'bottomOffsetChanged', scrollY: 0 })).toEqual([])
+		expect(r.state.spacer.height).toBe(0)
+	})
+
+	test('leaves an opening keyboard to its next frame, which uses the new offset', () => {
+		const r = run()
+		r.send({ type: 'childrenLaidOut', height: BASE_CONTENT + 1000 })
+		r.send({ type: 'contentSized', height: BASE_CONTENT + 1000 })
+		r.send({ type: 'focus', focused: FIELD_LOW, scrollY: 0 })
+		r.send({
+			type: 'keyboard',
+			height: KEYBOARD / 2,
+			progress: 0.5,
+			scrollY: 0,
+			focused: FIELD_LOW,
+		})
+		r.env = { ...ENV, bottomOffset: RAISED_OFFSET }
+
+		expect(r.send({ type: 'bottomOffsetChanged', scrollY: 0 })).toEqual([])
+
+		const final = r.send({
+			type: 'keyboard',
+			height: KEYBOARD,
+			progress: 1,
+			scrollY: 0,
+			focused: FIELD_LOW,
+		})
+		expect(scrolls(final)).toEqual([
+			{ type: 'scrollTo', y: RAISED_SCROLL, shouldAnimate: false },
 		])
 	})
 })

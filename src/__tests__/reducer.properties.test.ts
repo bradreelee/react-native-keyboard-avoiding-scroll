@@ -87,17 +87,41 @@ type Step = {
 	effects: KeyboardAvoidingEffect[]
 }
 
-function runAll(events: KeyboardAvoidingEvent[]): Step[] {
+/**
+ * One generated input. A `bottomOffsetChanged` event comes with the new
+ * offset, which every later event is reduced with as well.
+ */
+type Input = { event: KeyboardAvoidingEvent; bottomOffset?: number }
+
+const inputArb: fc.Arbitrary<Input> = fc.oneof(
+	{ arbitrary: eventArb.map(event => ({ event })), weight: 9 },
+	{
+		arbitrary: fc.record({
+			event: fc.record({
+				type: fc.constant('bottomOffsetChanged' as const),
+				scrollY: scrollYArb,
+			}),
+			bottomOffset: fc.integer({ min: 0, max: 200 }),
+		}),
+		weight: 1,
+	},
+)
+
+function runAll(inputs: Input[]): Step[] {
 	let state = createInitialKeyboardAvoidingState()
-	return events.map(event => {
-		const step = reduceKeyboardAvoidingScroll(state, event, ENV)
+	let env = ENV
+	return inputs.map(({ event, bottomOffset }) => {
+		if (bottomOffset !== undefined) {
+			env = { ...env, bottomOffset }
+		}
+		const step = reduceKeyboardAvoidingScroll(state, event, env)
 		const result = { before: state, event, after: step.state, effects: step.effects }
 		state = step.state
 		return result
 	})
 }
 
-const eventsArb = fc.array(eventArb, { maxLength: 60 })
+const eventsArb = fc.array(inputArb, { maxLength: 60 })
 const RUNS = { numRuns: 2000 }
 
 describe('reducer invariants over random event sequences', () => {

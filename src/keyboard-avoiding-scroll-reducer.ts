@@ -100,6 +100,14 @@ export type KeyboardAvoidingEvent =
 	| { type: 'spacerLaidOut'; height: number }
 	| { type: 'contentSized'; height: number }
 	| {
+			/**
+			 * `env.bottomOffset` changed. The env passed with this event already
+			 * carries the new value.
+			 */
+			type: 'bottomOffsetChanged'
+			scrollY: number
+	  }
+	| {
 			type: 'resume'
 			waitReason: KeyboardAvoidingWaitReason
 			/** The `requestId` of the wait this resume answers, if it had one. */
@@ -1038,6 +1046,55 @@ function onKeyboardWillMove(
 }
 
 /**
+ * `bottomOffset` changed, for example because it depends on a view that was
+ * measured after the input got focus. Every other event reads the offset from
+ * the env it is reduced with, so only a fully open keyboard with nothing
+ * pending would keep the input where the old offset put it:
+ *
+ * - Keyboard closed: nothing to avoid.
+ * - Keyboard still opening: the next frame aims with the new offset.
+ * - A wait is pending: its resume aims with the new offset.
+ *
+ * Otherwise the snapshot is aimed again with the new offset. The view only
+ * moves up: a smaller offset leaves the input further above the keyboard than
+ * needed, which hides nothing, and moving the content then would be a jump
+ * the user did not cause.
+ *
+ * The content can still move down when the offset shrinks, without any effect
+ * from here. When the view the offset follows (a CTA below the ScrollView)
+ * takes layout space, shrinking it makes the viewport taller by the same
+ * amount, so the scroll range shrinks and the ScrollView clamps its offset.
+ * The clamp is at most the shrink, so the input moves down with the CTA top
+ * and stays above it.
+ */
+function onBottomOffsetChanged(
+	state: KeyboardAvoidingState,
+	scrollY: number,
+	env: KeyboardAvoidingEnv,
+): ReducerStep {
+	'worklet'
+
+	if (
+		state.keyboard.height <= 0 ||
+		!isKeyboardFullyOpen(state.keyboard) ||
+		state.phase.type !== 'stable'
+	) {
+		return { state, effects: [] }
+	}
+
+	const targetScrollY = calculateTargetScrollY(
+		state.snapshot,
+		state.keyboard.height,
+		env,
+	)
+	if (targetScrollY === null || targetScrollY <= scrollY + LAYOUT_EPSILON) {
+		return { state, effects: [] }
+	}
+
+	return requestScroll(state, state.keyboard.height, true, scrollY, env, false)
+}
+
+/**
  * Keyboard height handling:
  *
  * | Situation                                      | requestScroll | shouldAnimate |
@@ -1160,6 +1217,8 @@ export function reduceKeyboardAvoidingScroll(
 			})
 		case 'contentSized':
 			return onContentSized(state, event.height)
+		case 'bottomOffsetChanged':
+			return onBottomOffsetChanged(state, event.scrollY, env)
 		case 'resume':
 			return resumeWaitingScroll(
 				state,

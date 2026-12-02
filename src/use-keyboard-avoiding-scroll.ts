@@ -1,4 +1,4 @@
-import { useCallback, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import { findNodeHandle, type LayoutChangeEvent } from 'react-native'
 import {
 	type FocusedInputLayoutChangedEvent,
@@ -239,6 +239,24 @@ function useKeyboardAvoidingActor({
 		},
 		[dispatchOnUI],
 	)
+
+	// Every event is reduced with the bottomOffset of the render that created
+	// dispatchOnUI. A change alone sends no event, so tell the reducer, which
+	// aims again if the keyboard is open and nothing else will.
+	const previousBottomOffsetRef = useRef(bottomOffset)
+	useEffect(() => {
+		if (previousBottomOffsetRef.current === bottomOffset) {
+			return
+		}
+		previousBottomOffsetRef.current = bottomOffset
+		scheduleOnUI(() => {
+			'worklet'
+			dispatchOnUI({
+				type: 'bottomOffsetChanged',
+				scrollY: scrollOffset.value,
+			})
+		})
+	}, [bottomOffset, dispatchOnUI, scrollOffset])
 
 	useAnimatedReaction(
 		() => ({
