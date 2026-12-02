@@ -16,7 +16,8 @@ export {
 	type KeyboardAvoidingWaitReason,
 } from './keyboard-avoiding-scroll-reducer'
 export {
-	replayKeyboardAvoidingSteps,
+	createKeyboardAvoidingRecording,
+	replayKeyboardAvoidingRecording,
 	type KeyboardAvoidingRecording,
 	type KeyboardAvoidingStep,
 } from './keyboard-avoiding-recording'

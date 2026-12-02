@@ -3,12 +3,15 @@ import fs from 'fs'
 import path from 'path'
 import {
 	createInitialKeyboardAvoidingState,
+	reduceKeyboardAvoidingScroll,
 	type KeyboardAvoidingEnv,
 	type KeyboardAvoidingEvent,
 } from '../keyboard-avoiding-scroll-reducer'
 import {
-	replayKeyboardAvoidingSteps,
+	createKeyboardAvoidingRecording,
+	replayKeyboardAvoidingRecording,
 	type KeyboardAvoidingRecording,
+	type KeyboardAvoidingStep,
 } from '../keyboard-avoiding-recording'
 import { expectStepInvariants } from './invariants'
 
@@ -28,42 +31,46 @@ const SESSION: KeyboardAvoidingEvent[] = [
 	{ type: 'keyboard', height: 0, progress: 0, scrollY: 256, focused: FIELD },
 ]
 
-function record(events: KeyboardAvoidingEvent[]): KeyboardAvoidingRecording {
-	return {
-		version: 1,
-		steps: replayKeyboardAvoidingSteps(
-			events.map(event => ({ event, env: ENV })),
-			createInitialKeyboardAvoidingState(),
-		),
-	}
+/** What onReducerStep would have reported for these events. */
+function reportedSteps(events: KeyboardAvoidingEvent[]): KeyboardAvoidingStep[] {
+	let state = createInitialKeyboardAvoidingState()
+	return events.map(event => {
+		const before = state
+		const result = reduceKeyboardAvoidingScroll(before, event, ENV)
+		state = result.state
+		return { before, event, env: ENV, state: result.state, effects: result.effects }
+	})
 }
 
-describe('replayKeyboardAvoidingSteps', () => {
-	test('a recording survives JSON and replays to the same steps', () => {
-		const recording = record(SESSION)
+describe('recordings', () => {
+	test('a recording survives JSON and replays to the reported steps', () => {
+		const steps = reportedSteps(SESSION)
+		const recording = createKeyboardAvoidingRecording(steps)
 		const parsed: KeyboardAvoidingRecording = JSON.parse(
 			JSON.stringify(recording),
 		)
 
-		expect(replayKeyboardAvoidingSteps(parsed.steps)).toEqual(recording.steps)
+		expect(replayKeyboardAvoidingRecording(parsed)).toEqual(steps)
 	})
 
-	test('a recording that starts mid-session replays from its first `before`', () => {
-		const { steps } = record(SESSION)
-		const tail = steps.slice(4)
+	test('a recording started mid-session replays from its first state', () => {
+		const tail = reportedSteps(SESSION).slice(4)
+		const recording = createKeyboardAvoidingRecording(tail)
 
-		expect(replayKeyboardAvoidingSteps(tail)).toEqual(tail)
+		expect(recording).not.toBeNull()
+		expect(replayKeyboardAvoidingRecording(recording!)).toEqual(tail)
 	})
 
-	test('an empty recording replays to nothing', () => {
-		expect(replayKeyboardAvoidingSteps([])).toEqual([])
+	test('no steps make no recording', () => {
+		expect(createKeyboardAvoidingRecording([])).toBeNull()
 	})
 })
 
 /*
- * Sessions recorded on devices with the example app's "Share recording"
- * button. Each file in ./recordings is replayed through the current reducer,
- * and every replayed step must keep the invariants. A recording of a bug
+ * Sessions recorded on devices with the example app's "Record" and "Share"
+ * buttons. Each file in ./recordings is replayed through the current reducer,
+ * every replayed step must keep the invariants, and the replay must run the
+ * same effects the device ran. A recording of a bug
  * stays here as its regression test; add a test of its own below when the
  * bug needs a check the invariants do not cover.
  */
@@ -84,6 +91,20 @@ describe('recorded device sessions', () => {
 		)
 		expect(recording.version).toBe(1)
 
-		replayKeyboardAvoidingSteps(recording.steps).forEach(expectStepInvariants)
+		replayKeyboardAvoidingRecording(recording).forEach(expectStepInvariants)
+	})
+
+	// The reducer is a pure function, so the current one reproduces what the
+	// device did. When a change is meant to alter this, record the session
+	// again and replace the file.
+	test.each(recordingFiles)('%s replays to the effects the device ran', name => {
+		const recording: KeyboardAvoidingRecording = JSON.parse(
+			fs.readFileSync(path.join(RECORDINGS_DIR, name), 'utf8'),
+		)
+
+		const replayed = replayKeyboardAvoidingRecording(recording)
+		expect(replayed.map(step => step.effects)).toEqual(
+			recording.steps.map(step => step.effects),
+		)
 	})
 })

@@ -84,7 +84,8 @@ export type KeyboardAvoidingScrollProps<
 	/**
 	 * Called on the JS thread after every reducer turn, with the state before
 	 * and after, the event, the env and the effects. Collect the steps on a
-	 * device and replay them in a test with `replayKeyboardAvoidingSteps`.
+	 * device, turn them into a recording with `createKeyboardAvoidingRecording`
+	 * and replay it in a test with `replayKeyboardAvoidingRecording`.
 	 * For development: while it is set, every keyboard frame also hops to the
 	 * JS thread.
 	 */

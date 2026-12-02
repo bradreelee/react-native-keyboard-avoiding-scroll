@@ -1,0 +1,1833 @@
+{
+ "version": 1,
+ "platform": "android",
+ "note": "focus-move",
+ "initialState": {
+  "keyboard": {
+   "height": 0,
+   "progress": 0,
+   "targetHeight": 0
+  },
+  "layout": {
+   "viewportHeight": 618.3111572265625,
+   "contentHeight": 1110.04443359375,
+   "childrenHeight": 1110.04443359375
+  },
+  "spacer": {
+   "height": 0,
+   "laidOutHeight": 0
+  },
+  "focusSample": {
+   "type": "blurred"
+  },
+  "snapshot": null,
+  "phase": {
+   "type": "stable"
+  },
+  "focusRequestId": 0
+ },
+ "steps": [
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 0,
+    "progress": 0,
+    "scrollY": 0,
+    "focused": null
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": []
+  },
+  {
+   "event": {
+    "type": "focus",
+    "focused": null,
+    "scrollY": 0
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": []
+  },
+  {
+   "event": {
+    "type": "focus",
+    "focused": {
+     "target": 588,
+     "absoluteY": 735.6444702148438,
+     "height": 48
+    },
+    "scrollY": 491.73333740234375
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": []
+  },
+  {
+   "event": {
+    "type": "keyboardWillMove",
+    "targetHeight": 388.26666259765625,
+    "scrollY": 491.73333740234375,
+    "focused": {
+     "target": 588,
+     "absoluteY": 735.6444702148438,
+     "height": 48
+    }
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": []
+  },
+  {
+   "event": {
+    "type": "contentSized",
+    "height": 1510.4000244140625
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": []
+  },
+  {
+   "event": {
+    "type": "spacerLaidOut",
+    "height": 400.3555908203125
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": []
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 14.222222328186035,
+    "progress": 0.03663003728683217,
+    "scrollY": 491.73333740234375,
+    "focused": {
+     "target": 588,
+     "absoluteY": 735.6444702148438,
+     "height": 48
+    }
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 518.222222328186,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 30.22222137451172,
+    "progress": 0.07783882647125356,
+    "scrollY": 518.4000244140625,
+    "focused": {
+     "target": 588,
+     "absoluteY": 735.6444702148438,
+     "height": 48
+    }
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 534.2222213745117,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 51.911109924316406,
+    "progress": 0.13369963204414903,
+    "scrollY": 534.4000244140625,
+    "focused": {
+     "target": 588,
+     "absoluteY": 735.6444702148438,
+     "height": 48
+    }
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 555.9111099243164,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 84.62222290039062,
+    "progress": 0.2179487219794632,
+    "scrollY": 556.0888671875,
+    "focused": {
+     "target": 588,
+     "absoluteY": 735.6444702148438,
+     "height": 48
+    }
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 588.6222229003906,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 119.46666717529297,
+    "progress": 0.3076923122268961,
+    "scrollY": 588.4444580078125,
+    "focused": {
+     "target": 588,
+     "absoluteY": 735.6444702148438,
+     "height": 48
+    }
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 623.466667175293,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 155.022216796875,
+    "progress": 0.39926738947844653,
+    "scrollY": 623.6444702148438,
+    "focused": {
+     "target": 588,
+     "absoluteY": 735.6444702148438,
+     "height": 48
+    }
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 659.022216796875,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 189.86666870117188,
+    "progress": 0.48901099937576253,
+    "scrollY": 659.2000122070312,
+    "focused": {
+     "target": 588,
+     "absoluteY": 735.6444702148438,
+     "height": 48
+    }
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 693.8666687011719,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 214.39999389648438,
+    "progress": 0.5521977922648943,
+    "scrollY": 694.04443359375,
+    "focused": {
+     "target": 588,
+     "absoluteY": 735.6444702148438,
+     "height": 48
+    }
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 718.3999938964844,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 235.37777709960938,
+    "progress": 0.6062271108336722,
+    "scrollY": 718.5777587890625,
+    "focused": {
+     "target": 588,
+     "absoluteY": 735.6444702148438,
+     "height": 48
+    }
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 739.3777770996094,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 254.57777404785156,
+    "progress": 0.6556776529425071,
+    "scrollY": 739.5555419921875,
+    "focused": {
+     "target": 588,
+     "absoluteY": 735.6444702148438,
+     "height": 48
+    }
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 758.5777740478516,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 269.1555480957031,
+    "progress": 0.6932234312751626,
+    "scrollY": 758.7555541992188,
+    "focused": {
+     "target": 588,
+     "absoluteY": 735.6444702148438,
+     "height": 48
+    }
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 773.1555480957031,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 281.6000061035156,
+    "progress": 0.7252747485954657,
+    "scrollY": 773.3333129882812,
+    "focused": {
+     "target": 588,
+     "absoluteY": 735.6444702148438,
+     "height": 48
+    }
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 785.6000061035156,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 294.75555419921875,
+    "progress": 0.75915751362012,
+    "scrollY": 785.7777709960938,
+    "focused": {
+     "target": 588,
+     "absoluteY": 735.6444702148438,
+     "height": 48
+    }
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 798.7555541992188,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 304.71112060546875,
+    "progress": 0.7847985674763623,
+    "scrollY": 798.933349609375,
+    "focused": {
+     "target": 588,
+     "absoluteY": 735.6444702148438,
+     "height": 48
+    }
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 808.7111206054688,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 313.24444580078125,
+    "progress": 0.8067765687248374,
+    "scrollY": 808.888916015625,
+    "focused": {
+     "target": 588,
+     "absoluteY": 735.6444702148438,
+     "height": 48
+    }
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 817.2444458007812,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 321.77777099609375,
+    "progress": 0.8287545699733123,
+    "scrollY": 817.4222412109375,
+    "focused": {
+     "target": 588,
+     "absoluteY": 735.6444702148438,
+     "height": 48
+    }
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 825.7777709960938,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 328.8888854980469,
+    "progress": 0.8470695972135522,
+    "scrollY": 825.95556640625,
+    "focused": {
+     "target": 588,
+     "absoluteY": 735.6444702148438,
+     "height": 48
+    }
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 832.8888854980469,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 334.9333190917969,
+    "progress": 0.8626373349979666,
+    "scrollY": 833.066650390625,
+    "focused": {
+     "target": 588,
+     "absoluteY": 735.6444702148438,
+     "height": 48
+    }
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 838.9333190917969,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 341.3333435058594,
+    "progress": 0.8791209145338552,
+    "scrollY": 839.111083984375,
+    "focused": {
+     "target": 588,
+     "absoluteY": 735.6444702148438,
+     "height": 48
+    }
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 845.3333435058594,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 346.31109619140625,
+    "progress": 0.8919413628624441,
+    "scrollY": 845.5111083984375,
+    "focused": {
+     "target": 588,
+     "absoluteY": 735.6444702148438,
+     "height": 48
+    }
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 850.3110961914062,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 350.9333190917969,
+    "progress": 0.9038461266386234,
+    "scrollY": 850.4888916015625,
+    "focused": {
+     "target": 588,
+     "absoluteY": 735.6444702148438,
+     "height": 48
+    }
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 854.9333190917969,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 355.5555419921875,
+    "progress": 0.9157508904148027,
+    "scrollY": 855.111083984375,
+    "focused": {
+     "target": 588,
+     "absoluteY": 735.6444702148438,
+     "height": 48
+    }
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 859.5555419921875,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 359.4666748046875,
+    "progress": 0.9258242064866308,
+    "scrollY": 859.7333374023438,
+    "focused": {
+     "target": 588,
+     "absoluteY": 735.6444702148438,
+     "height": 48
+    }
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 863.4666748046875,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 362.6666564941406,
+    "progress": 0.9340659176550427,
+    "scrollY": 863.6444702148438,
+    "focused": {
+     "target": 588,
+     "absoluteY": 735.6444702148438,
+     "height": 48
+    }
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 866.6666564941406,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 366.22222900390625,
+    "progress": 0.9432234705749288,
+    "scrollY": 866.8444213867188,
+    "focused": {
+     "target": 588,
+     "absoluteY": 735.6444702148438,
+     "height": 48
+    }
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 870.2222290039062,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 369.0666809082031,
+    "progress": 0.9505494971909313,
+    "scrollY": 870.4000244140625,
+    "focused": {
+     "target": 588,
+     "absoluteY": 735.6444702148438,
+     "height": 48
+    }
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 873.0666809082031,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 371.5555419921875,
+    "progress": 0.9569596820554596,
+    "scrollY": 873.2444458007812,
+    "focused": {
+     "target": 588,
+     "absoluteY": 735.6444702148438,
+     "height": 48
+    }
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 875.5555419921875,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 374.3999938964844,
+    "progress": 0.964285708671462,
+    "scrollY": 875.7333374023438,
+    "focused": {
+     "target": 588,
+     "absoluteY": 735.6444702148438,
+     "height": 48
+    }
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 878.3999938964844,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 376.1777648925781,
+    "progress": 0.9688644458316389,
+    "scrollY": 878.5777587890625,
+    "focused": {
+     "target": 588,
+     "absoluteY": 735.6444702148438,
+     "height": 48
+    }
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 880.1777648925781,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 377.95556640625,
+    "progress": 0.9734432615913481,
+    "scrollY": 880.3555297851562,
+    "focused": {
+     "target": 588,
+     "absoluteY": 735.6444702148438,
+     "height": 48
+    }
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 881.95556640625,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 380.0888977050781,
+    "progress": 0.9789377619034669,
+    "scrollY": 882.1333618164062,
+    "focused": {
+     "target": 588,
+     "absoluteY": 735.6444702148438,
+     "height": 48
+    }
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 884.0888977050781,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 381.5111083984375,
+    "progress": 0.9826007359117019,
+    "scrollY": 884.2666625976562,
+    "focused": {
+     "target": 588,
+     "absoluteY": 735.6444702148438,
+     "height": 48
+    }
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 885.5111083984375,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 382.5777893066406,
+    "progress": 0.9853480253675275,
+    "scrollY": 885.6889038085938,
+    "focused": {
+     "target": 588,
+     "absoluteY": 735.6444702148438,
+     "height": 48
+    }
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 886.5777893066406,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 384,
+    "progress": 0.9890109993757625,
+    "scrollY": 886.7555541992188,
+    "focused": {
+     "target": 588,
+     "absoluteY": 735.6444702148438,
+     "height": 48
+    }
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 888,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 385.0666809082031,
+    "progress": 0.9917582888315881,
+    "scrollY": 888.1777954101562,
+    "focused": {
+     "target": 588,
+     "absoluteY": 735.6444702148438,
+     "height": 48
+    }
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 889.0666809082031,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 385.77777099609375,
+    "progress": 0.9935897365359394,
+    "scrollY": 889.2444458007812,
+    "focused": {
+     "target": 588,
+     "absoluteY": 735.6444702148438,
+     "height": 48
+    }
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 889.7777709960938,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 386.4888916015625,
+    "progress": 0.9954212628398231,
+    "scrollY": 889.95556640625,
+    "focused": {
+     "target": 588,
+     "absoluteY": 735.6444702148438,
+     "height": 48
+    }
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 890.4888916015625,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 387.20001220703125,
+    "progress": 0.9972527891437069,
+    "scrollY": 890.6666870117188,
+    "focused": {
+     "target": 588,
+     "absoluteY": 735.6444702148438,
+     "height": 48
+    }
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 891.2000122070312,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 387.5555419921875,
+    "progress": 0.9981684736961163,
+    "scrollY": 891.3778076171875,
+    "focused": {
+     "target": 588,
+     "absoluteY": 735.6444702148438,
+     "height": 48
+    }
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 891.5555419921875,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 387.9111022949219,
+    "progress": 0.9990842368480581,
+    "scrollY": 891.7333374023438,
+    "focused": {
+     "target": 588,
+     "absoluteY": 735.6444702148438,
+     "height": 48
+    }
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 891.9111022949219,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 388.26666259765625,
+    "progress": 1,
+    "scrollY": 892.0888671875,
+    "focused": {
+     "target": 588,
+     "absoluteY": 735.6444702148438,
+     "height": 48
+    }
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 892.2666625976562,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "focus",
+    "focused": null,
+    "scrollY": 892.0888671875
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": []
+  },
+  {
+   "event": {
+    "type": "keyboardWillMove",
+    "targetHeight": 0,
+    "scrollY": 892.0888671875,
+    "focused": null
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": []
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 387.20001220703125,
+    "progress": 0.9972527891437069,
+    "scrollY": 892.0888671875,
+    "focused": null
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": []
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 384,
+    "progress": 0.9890109993757625,
+    "scrollY": 892.0888671875,
+    "focused": null
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 887.8652009663417,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 377.24444580078125,
+    "progress": 0.9716117352874645,
+    "scrollY": 887.8222045898438,
+    "focused": null
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 880.8962148031375,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 367.28887939453125,
+    "progress": 0.945970681431222,
+    "scrollY": 881.066650390625,
+    "focused": null
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 870.6261166755788,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 352.71112060546875,
+    "progress": 0.9084249423983327,
+    "scrollY": 870.7555541992188,
+    "focused": null
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 855.5877946822102,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 329.24444580078125,
+    "progress": 0.8479853603654941,
+    "scrollY": 855.4666748046875,
+    "focused": null
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 831.3797242282432,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 301.8666687011719,
+    "progress": 0.7774725408603599,
+    "scrollY": 831.2888793945312,
+    "focused": null
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 803.1369858591939,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 270.22222900390625,
+    "progress": 0.6959707207309882,
+    "scrollY": 803.2000122070312,
+    "focused": null
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 770.4927858588301,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 233.95555114746094,
+    "progress": 0.602564097525671,
+    "scrollY": 770.4888916015625,
+    "focused": null
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 733.0803147700509,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 204.44444274902344,
+    "progress": 0.526556777708418,
+    "scrollY": 733.1555786132812,
+    "focused": null
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 702.6368455853444,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 178.4888916015625,
+    "progress": 0.4597069715112851,
+    "scrollY": 702.5777587890625,
+    "focused": null
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 675.8612663403561,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 152.53334045410156,
+    "progress": 0.3928571653141521,
+    "scrollY": 675.9111328125,
+    "focused": null
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 649.0856870953679,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 133.3333282470703,
+    "progress": 0.343406583905551,
+    "scrollY": 649.2444458007812,
+    "focused": null
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 629.2790782727154,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 116.26667022705078,
+    "progress": 0.299450561758718,
+    "scrollY": 629.3333129882812,
+    "focused": null
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 611.6732238770229,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 100.26667022705078,
+    "progress": 0.2582417701180612,
+    "scrollY": 611.5555419921875,
+    "focused": null
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 595.1677270187248,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 86.75555419921875,
+    "progress": 0.22344322229158195,
+    "scrollY": 595.2000122070312,
+    "focused": null
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 581.2297468218821,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 75.02222442626953,
+    "progress": 0.19322345092504575,
+    "scrollY": 581.3333129882812,
+    "focused": null
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 569.1257194653328,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 64.35555267333984,
+    "progress": 0.16575091006468584,
+    "scrollY": 569.2444458007812,
+    "focused": null
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 558.122049646178,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 55.46666717529297,
+    "progress": 0.14285714566426902,
+    "scrollY": 558.2222290039062,
+    "focused": null
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 548.9523326673165,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 47.64444351196289,
+    "progress": 0.12271062159497001,
+    "scrollY": 548.977783203125,
+    "focused": null
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 540.8829771610665,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 40.17777633666992,
+    "progress": 0.1034798508526713,
+    "scrollY": 540.7999877929688,
+    "focused": null
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 533.1804114358318,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 34.13333511352539,
+    "progress": 0.08791209341837383,
+    "scrollY": 533.3333129882812,
+    "focused": null
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 526.9450048346581,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 28.799999237060547,
+    "progress": 0.07417582298819388,
+    "scrollY": 526.933349609375,
+    "focused": null
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 521.4431699250806,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 23.46666717529297,
+    "progress": 0.06043956238295547,
+    "scrollY": 521.5999755859375,
+    "focused": null
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 515.9413389507204,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 19.200000762939453,
+    "progress": 0.049450551933776433,
+    "scrollY": 515.9111328125,
+    "focused": null
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 511.53987338418864,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 15.644444465637207,
+    "progress": 0.040293040769891854,
+    "scrollY": 511.6444396972656,
+    "focused": null
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 507.87198442827463,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 12.088889122009277,
+    "progress": 0.031135532062242656,
+    "scrollY": 507.73333740234375,
+    "focused": null
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 504.2040964561649,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 9.244444847106934,
+    "progress": 0.0238095250961233,
+    "scrollY": 504.1777648925781,
+    "focused": null
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 501.26978607847707,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 7.111111164093018,
+    "progress": 0.018315018643416087,
+    "scrollY": 501.3333435058594,
+    "focused": null
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 499.0690528033091,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 4.97777795791626,
+    "progress": 0.01282051341882657,
+    "scrollY": 499.20001220703125,
+    "focused": null
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 496.86832002004326,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 3.555555582046509,
+    "progress": 0.009157509321708043,
+    "scrollY": 496.71112060546875,
+    "focused": null
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 495.4011645852483,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 2.48888897895813,
+    "progress": 0.006410256709413285,
+    "scrollY": 495.28887939453125,
+    "focused": null
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": []
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 1.0666667222976685,
+    "progress": 0.0027472529193241823,
+    "scrollY": 495.28887939453125,
+    "focused": null
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": [
+    {
+     "type": "scrollTo",
+     "y": 492.833642881796,
+     "shouldAnimate": false
+    }
+   ]
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 0.7111111283302307,
+    "progress": 0.001831501895044551,
+    "scrollY": 492.79998779296875,
+    "focused": null
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": []
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 0.35555556416511536,
+    "progress": 0.0009157509475222755,
+    "scrollY": 492.79998779296875,
+    "focused": null
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": []
+  },
+  {
+   "event": {
+    "type": "keyboard",
+    "height": 0,
+    "progress": 0,
+    "scrollY": 492.79998779296875,
+    "focused": null
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": []
+  },
+  {
+   "event": {
+    "type": "contentSized",
+    "height": 1110.04443359375
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": []
+  },
+  {
+   "event": {
+    "type": "spacerLaidOut",
+    "height": 0
+   },
+   "env": {
+    "bottomOffset": 24,
+    "windowHeight": 795.3778076171875
+   },
+   "effects": []
+  }
+ ]
+}

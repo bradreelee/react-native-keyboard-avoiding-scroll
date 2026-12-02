@@ -8,9 +8,8 @@ import {
 
 /**
  * One turn of the reducer as it ran on a device: the state it started from,
- * the event and env it was given, and what it returned. Every field is plain
- * data, so a list of steps survives `JSON.stringify` and can be replayed in a
- * test with `replayKeyboardAvoidingSteps`.
+ * the event and env it was given, and what it returned. `onReducerStep`
+ * reports these.
  */
 export type KeyboardAvoidingStep = {
 	before: KeyboardAvoidingState
@@ -20,44 +19,57 @@ export type KeyboardAvoidingStep = {
 	effects: KeyboardAvoidingEffect[]
 }
 
-/** What a recorder shares: the steps plus where they were recorded. */
+/**
+ * A recorded session, small enough to share from a device. Only the state
+ * the session started from is stored; every later state is computed again
+ * on replay from the events. The recorded effects stay, so a replay can be
+ * compared with what the device did.
+ */
 export type KeyboardAvoidingRecording = {
 	version: 1
 	/** `Platform.OS` of the device, for the reader of the recording. */
 	platform?: string
 	/** Free text, for example which QA screen and what was done. */
 	note?: string
-	steps: KeyboardAvoidingStep[]
+	initialState: KeyboardAvoidingState
+	steps: Array<{
+		event: KeyboardAvoidingEvent
+		env: KeyboardAvoidingEnv
+		effects: KeyboardAvoidingEffect[]
+	}>
 }
 
 /**
- * Runs the recorded events through the current reducer again, starting from
- * the state the first step started from, with each step's own env. The
- * result has the same shape as the recording, so a test can compare the two
- * or check its own expectations on the replayed steps.
+ * Turns the steps `onReducerStep` reported into a recording. Returns null
+ * when there are no steps.
  */
-export function replayKeyboardAvoidingSteps(
-	steps: ReadonlyArray<{
-		event: KeyboardAvoidingEvent
-		env: KeyboardAvoidingEnv
-		before?: KeyboardAvoidingState
-	}>,
-	initialState?: KeyboardAvoidingState,
-): KeyboardAvoidingStep[] {
+export function createKeyboardAvoidingRecording(
+	steps: ReadonlyArray<KeyboardAvoidingStep>,
+	meta: { platform?: string; note?: string } = {},
+): KeyboardAvoidingRecording | null {
 	const first = steps[0]
 	if (first === undefined) {
-		return []
+		return null
 	}
 
-	const start = initialState ?? first.before
-	if (start === undefined) {
-		throw new Error(
-			'replayKeyboardAvoidingSteps: pass initialState or a first step with `before`.',
-		)
+	return {
+		version: 1,
+		...meta,
+		initialState: first.before,
+		steps: steps.map(({ event, env, effects }) => ({ event, env, effects })),
 	}
+}
 
-	let state = start
-	return steps.map(({ event, env }) => {
+/**
+ * Runs a recording's events through the current reducer again, from its
+ * initial state, with each step's own env. Compare the replayed effects with
+ * the recorded ones, or check expectations on the replayed states.
+ */
+export function replayKeyboardAvoidingRecording(
+	recording: Pick<KeyboardAvoidingRecording, 'initialState' | 'steps'>,
+): KeyboardAvoidingStep[] {
+	let state = recording.initialState
+	return recording.steps.map(({ event, env }) => {
 		const before = state
 		const result = reduceKeyboardAvoidingScroll(before, event, env)
 		state = result.state

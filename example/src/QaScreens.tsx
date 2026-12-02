@@ -21,7 +21,7 @@ import {
 import { KeyboardController } from 'react-native-keyboard-controller'
 import {
 	KeyboardAvoidingScroll,
-	type KeyboardAvoidingRecording,
+	createKeyboardAvoidingRecording,
 	type KeyboardAvoidingStep,
 } from 'react-native-keyboard-avoiding-scroll'
 
@@ -104,13 +104,13 @@ function useStepRecorder(screen: string) {
 	}, [isRecording])
 
 	const handleShare = useCallback(() => {
-		const recording: KeyboardAvoidingRecording = {
-			version: 1,
+		const recording = createKeyboardAvoidingRecording(stepsRef.current, {
 			platform: Platform.OS,
 			note: screen,
-			steps: stepsRef.current,
+		})
+		if (recording !== null) {
+			void Share.share({ message: JSON.stringify(recording) })
 		}
-		void Share.share({ message: JSON.stringify(recording) })
 	}, [screen])
 
 	const buttons = (

@@ -157,18 +157,26 @@ const steps = useRef<KeyboardAvoidingStep[]>([])
 <KeyboardAvoidingScroll onReducerStep={__DEV__ ? step => steps.current.push(step) : undefined}>
 ```
 
-Share `JSON.stringify({ version: 1, steps: steps.current })` from the device,
-then replay it against the current reducer:
+Turn them into a recording, share its JSON from the device, then replay it
+against the current reducer:
 
 ```ts
-import { replayKeyboardAvoidingSteps } from 'react-native-keyboard-avoiding-scroll'
+import {
+	createKeyboardAvoidingRecording,
+	replayKeyboardAvoidingRecording,
+} from 'react-native-keyboard-avoiding-scroll'
 
-const replayed = replayKeyboardAvoidingSteps(recording.steps)
+const recording = createKeyboardAvoidingRecording(steps.current, { platform: Platform.OS })
+// …later, in a test:
+const replayed = replayKeyboardAvoidingRecording(recording)
 ```
 
-Replay starts from the first step's `before` state, so a recording can start
-in the middle of a session. Leave `onReducerStep` unset in production: while
-it is set, every keyboard frame also hops to the JS thread.
+A recording keeps only the state it started from, then each event, env and
+the effects the device ran. Every later state is computed again on replay,
+which keeps the JSON small enough for a share sheet, and lets a recording
+start in the middle of a session. Leave `onReducerStep` unset in
+production: while it is set, every keyboard frame also hops to the JS
+thread.
 
 The QA screens in the example have "Record" and "Share" buttons that do this.
 Recordings saved under `src/__tests__/recordings` are replayed by the test
