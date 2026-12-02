@@ -74,9 +74,27 @@ All `ScrollView` props are passed through, except the ones listed under
 | `contentContainerStyle` | `StyleProp<ViewStyle>`                   |         | Style of the view that wraps the children.                     |
 | `style`                 | `StyleProp<ViewStyle>`                   |         | Style of the outer view.                                       |
 | `scrollViewStyle`       | `StyleProp<ViewStyle>`                   |         | Style of the ScrollView itself.                                |
-| `ref`                   | `Ref<KeyboardAvoidingScrollRef>`         |         | The underlying `Animated.ScrollView` (`scrollTo`, `scrollToEnd`). |
+| `ScrollViewComponent`   | `ComponentType<ScrollViewProps>`         |         | Rendered instead of React Native's ScrollView. See below.      |
+| `ref`                   | `Ref<KeyboardAvoidingScrollRef>`         |         | The underlying ScrollView (`scrollTo`, `scrollToEnd`).         |
 
 `onContentSizeChange` reports a height that includes the keyboard spacer.
+
+### A custom ScrollView
+
+Pass react-native-gesture-handler's `ScrollView` so scrolling works together
+with its gestures (swipeable rows, pan gestures, bottom sheets):
+
+```tsx
+import { ScrollView } from 'react-native-gesture-handler'
+
+<KeyboardAvoidingScroll ScrollViewComponent={ScrollView} simultaneousHandlers={pan}>
+	…
+</KeyboardAvoidingScroll>
+```
+
+The component must render a ScrollView and forward its ref to it. Its own
+props are passed through, and `ref` takes the type of its ref. Define it at
+module level: a different component remounts the ScrollView.
 
 ### The reducer
 

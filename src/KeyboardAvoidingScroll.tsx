@@ -1,7 +1,9 @@
 import {
 	useCallback,
 	useState,
+	type ComponentProps,
 	type ComponentRef,
+	type ComponentType,
 	type ReactNode,
 	type Ref,
 } from 'react'
@@ -34,12 +36,29 @@ type OmittedScrollViewProps =
 	| 'children'
 	| 'style'
 
-export type KeyboardAvoidingScrollRef = ComponentRef<typeof Animated.ScrollView>
+/**
+ * A component that renders React Native's ScrollView and forwards its ref to
+ * it, such as react-native-gesture-handler's `ScrollView`.
+ */
+export type ScrollViewComponentType = ComponentType<ScrollViewProps>
 
-export type KeyboardAvoidingScrollProps = Omit<
-	ScrollViewProps,
-	OmittedScrollViewProps
-> & {
+/**
+ * What `ref` points at: the `Animated.ScrollView` by default, or whatever ref
+ * `ScrollViewComponent` exposes when one is passed.
+ */
+export type KeyboardAvoidingScrollRef<
+	C extends ScrollViewComponentType | undefined = undefined,
+> = C extends ScrollViewComponentType
+	? ComponentRef<C>
+	: ComponentRef<typeof Animated.ScrollView>
+
+/** The props of `ScrollViewComponent`, or ScrollView's own props without one. */
+type PassedThroughProps<C extends ScrollViewComponentType | undefined> =
+	C extends ScrollViewComponentType ? ComponentProps<C> : ScrollViewProps
+
+export type KeyboardAvoidingScrollProps<
+	C extends ScrollViewComponentType | undefined = undefined,
+> = Omit<PassedThroughProps<C>, OmittedScrollViewProps | 'ref'> & {
 	/** Distance in points to keep between the focused input and the keyboard top. */
 	bottomOffset?: number
 	children: ReactNode
@@ -49,15 +68,74 @@ export type KeyboardAvoidingScrollProps = Omit<
 	style?: StyleProp<ViewStyle>
 	/** Style of the ScrollView itself. */
 	scrollViewStyle?: StyleProp<ViewStyle>
-	/** The underlying Animated.ScrollView, for `scrollTo`, `scrollToEnd` and so on. */
-	ref?: Ref<KeyboardAvoidingScrollRef>
+	/**
+	 * Rendered instead of React Native's ScrollView, for example
+	 * react-native-gesture-handler's `ScrollView` so scrolling works together
+	 * with its gestures. It must render a ScrollView and forward its ref to it.
+	 * Its own props are accepted and passed through.
+	 *
+	 * Pass a stable component (defined at module level). Passing a different
+	 * one remounts the ScrollView.
+	 */
+	ScrollViewComponent?: C
+	/** The underlying ScrollView, for `scrollTo`, `scrollToEnd` and so on. */
+	ref?: Ref<KeyboardAvoidingScrollRef<C>>
+}
+
+/** The props as the implementation reads them, whatever `C` is. */
+type ImplementationProps = Omit<
+	KeyboardAvoidingScrollProps,
+	'ScrollViewComponent' | 'ref'
+> & {
+	ScrollViewComponent?: ScrollViewComponentType
+	ref?: Ref<unknown>
+}
+
+/** Rendered as the ScrollView. Takes the props this component passes on. */
+type AnimatedScrollViewType = ComponentType<
+	ScrollViewProps & { ref?: Ref<unknown> }
+>
+
+/**
+ * Each custom component is wrapped once, so every KeyboardAvoidingScroll that
+ * uses it renders the same component type and nothing remounts. The wrapper
+ * is what lets `useAnimatedRef`, `useScrollOffset` and `scrollTo` reach the
+ * native ScrollView.
+ */
+const animatedScrollViews = new WeakMap<
+	ScrollViewComponentType,
+	AnimatedScrollViewType
+>()
+
+function getAnimatedScrollView(
+	component: ScrollViewComponentType | undefined,
+): AnimatedScrollViewType {
+	if (component === undefined) {
+		return Animated.ScrollView as unknown as AnimatedScrollViewType
+	}
+
+	let animated = animatedScrollViews.get(component)
+	if (animated === undefined) {
+		animated = Animated.createAnimatedComponent(
+			component as ComponentType<ScrollViewProps>,
+		) as unknown as AnimatedScrollViewType
+		animatedScrollViews.set(component, animated)
+	}
+	return animated
 }
 
 const DEFAULT_BOTTOM_OFFSET = 16
 
 /** A ScrollView that keeps the focused input above the keyboard. */
-export function KeyboardAvoidingScroll({
+export const KeyboardAvoidingScroll = KeyboardAvoidingScrollImpl as <
+	C extends ScrollViewComponentType | undefined = undefined,
+>(
+	props: KeyboardAvoidingScrollProps<C>,
+) => ReactNode
+
+function KeyboardAvoidingScrollImpl({
 	bottomOffset = DEFAULT_BOTTOM_OFFSET,
+	ScrollViewComponent,
 	children,
 	contentContainerStyle,
 	style,
@@ -67,7 +145,7 @@ export function KeyboardAvoidingScroll({
 	ref,
 	scrollEventThrottle = 16,
 	...scrollViewProps
-}: KeyboardAvoidingScrollProps) {
+}: ImplementationProps): ReactNode {
 	const {
 		handleChildrenLayout,
 		handleContentSizeChange: handleKeyboardContentSizeChange,
@@ -80,10 +158,11 @@ export function KeyboardAvoidingScroll({
 	})
 
 	const [viewportHeight, setViewportHeight] = useState(0)
+	const AnimatedScrollView = getAnimatedScrollView(ScrollViewComponent)
 
 	const combinedRef = useCallback(
-		(node: KeyboardAvoidingScrollRef | null) => {
-			scrollViewAnimatedRef(node)
+		(node: unknown) => {
+			scrollViewAnimatedRef(node as KeyboardAvoidingScrollRef | null)
 			if (typeof ref === 'function') {
 				ref(node)
 			} else if (ref) {
@@ -112,7 +191,7 @@ export function KeyboardAvoidingScroll({
 
 	return (
 		<View style={[styles.container, style]}>
-			<Animated.ScrollView
+			<AnimatedScrollView
 				{...scrollViewProps}
 				ref={combinedRef}
 				automaticallyAdjustKeyboardInsets={false}
@@ -144,7 +223,7 @@ export function KeyboardAvoidingScroll({
 					{children}
 				</View>
 				<Animated.View style={spacerStyle} onLayout={handleSpacerLayout} />
-			</Animated.ScrollView>
+			</AnimatedScrollView>
 		</View>
 	)
 }
