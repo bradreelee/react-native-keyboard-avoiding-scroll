@@ -6,7 +6,9 @@ import {
 	type Ref,
 } from 'react'
 import {
+	Platform,
 	Pressable,
+	Share,
 	StyleSheet,
 	Text,
 	TextInput,
@@ -17,7 +19,11 @@ import {
 	type ViewStyle,
 } from 'react-native'
 import { KeyboardController } from 'react-native-keyboard-controller'
-import { KeyboardAvoidingScroll } from 'react-native-keyboard-avoiding-scroll'
+import {
+	KeyboardAvoidingScroll,
+	type KeyboardAvoidingRecording,
+	type KeyboardAvoidingStep,
+} from 'react-native-keyboard-avoiding-scroll'
 
 /*
  * Manual QA screens. Each screen lists its steps at the top, with what PASS
@@ -69,6 +75,61 @@ function useScrollMeasurements() {
 		`onLayout ×${layoutCount} · onContentSizeChange ×${contentSizeCount}`
 
 	return { handleLayout, handleContentSizeChange, summary }
+}
+
+/**
+ * Records the reducer steps of one screen. "Record" starts a new recording
+ * and "Stop" ends it; "Share" sends the JSON through the system share sheet
+ * (AirDrop, Messages, Notes...), ready to save under
+ * src/__tests__/recordings and replay in a test.
+ */
+function useStepRecorder(screen: string) {
+	const stepsRef = useRef<KeyboardAvoidingStep[]>([])
+	const [isRecording, setIsRecording] = useState(false)
+	const [recordedCount, setRecordedCount] = useState(0)
+
+	const handleStep = useCallback((step: KeyboardAvoidingStep) => {
+		stepsRef.current.push(step)
+	}, [])
+
+	const handleToggle = useCallback(() => {
+		if (isRecording) {
+			setRecordedCount(stepsRef.current.length)
+			setIsRecording(false)
+			return
+		}
+		stepsRef.current = []
+		setRecordedCount(0)
+		setIsRecording(true)
+	}, [isRecording])
+
+	const handleShare = useCallback(() => {
+		const recording: KeyboardAvoidingRecording = {
+			version: 1,
+			platform: Platform.OS,
+			note: screen,
+			steps: stepsRef.current,
+		}
+		void Share.share({ message: JSON.stringify(recording) })
+	}, [screen])
+
+	const buttons = (
+		<>
+			<BarButton
+				text={isRecording ? '● Stop' : 'Record'}
+				selected={isRecording}
+				onPress={handleToggle}
+			/>
+			{!isRecording && recordedCount > 0 && (
+				<BarButton text={`Share (${recordedCount})`} onPress={handleShare} />
+			)}
+		</>
+	)
+
+	return {
+		onReducerStep: isRecording ? handleStep : undefined,
+		buttons,
+	}
 }
 
 function BarButton({
@@ -173,6 +234,7 @@ function EndOfContent() {
 export function ReopenKeyboardScreen() {
 	const { handleLayout, handleContentSizeChange, summary } =
 		useScrollMeasurements()
+	const recorder = useStepRecorder('reopen-keyboard')
 
 	const handleDismissKeepingFocus = useCallback(() => {
 		void KeyboardController.dismiss({ keepFocus: true })
@@ -181,6 +243,7 @@ export function ReopenKeyboardScreen() {
 	return (
 		<View style={styles.root}>
 			<MeasurementBar summary={summary}>
+				{recorder.buttons}
 				<BarButton
 					text="Hide keyboard, keep focus"
 					onPress={handleDismissKeepingFocus}
@@ -190,7 +253,8 @@ export function ReopenKeyboardScreen() {
 				bottomOffset={BOTTOM_OFFSET}
 				contentContainerStyle={styles.content}
 				onLayout={handleLayout}
-				onContentSizeChange={handleContentSizeChange}>
+				onContentSizeChange={handleContentSizeChange}
+				onReducerStep={recorder.onReducerStep}>
 				<Instructions
 					title="Reopen the keyboard on the same field"
 					steps={[
@@ -213,11 +277,13 @@ export function ReopenKeyboardScreen() {
 export function ShortContentScreen() {
 	const { handleLayout, handleContentSizeChange, summary } =
 		useScrollMeasurements()
+	const recorder = useStepRecorder('short-content')
 	const [pushFieldsToBottom, setPushFieldsToBottom] = useState(true)
 
 	return (
 		<View style={styles.root}>
 			<MeasurementBar summary={summary}>
+				{recorder.buttons}
 				<BarButton
 					text={`pushFieldsToBottom: ${pushFieldsToBottom ? 'on' : 'off'}`}
 					selected={pushFieldsToBottom}
@@ -228,7 +294,8 @@ export function ShortContentScreen() {
 				bottomOffset={BOTTOM_OFFSET}
 				contentContainerStyle={styles.content}
 				onLayout={handleLayout}
-				onContentSizeChange={handleContentSizeChange}>
+				onContentSizeChange={handleContentSizeChange}
+				onReducerStep={recorder.onReducerStep}>
 				<Instructions
 					title="Short content needs a spacer"
 					steps={[
@@ -255,11 +322,13 @@ export function ShortContentScreen() {
 export function ForwardedCallbacksScreen() {
 	const { handleLayout, handleContentSizeChange, summary } =
 		useScrollMeasurements()
+	const recorder = useStepRecorder('forwarded-callbacks')
 	const [rowCount, setRowCount] = useState(0)
 
 	return (
 		<View style={styles.root}>
 			<MeasurementBar summary={summary}>
+				{recorder.buttons}
 				<BarButton
 					text={`Add ${ROWS_PER_ADD} rows`}
 					onPress={() => setRowCount(count => count + ROWS_PER_ADD)}
@@ -270,7 +339,8 @@ export function ForwardedCallbacksScreen() {
 				bottomOffset={BOTTOM_OFFSET}
 				contentContainerStyle={styles.content}
 				onLayout={handleLayout}
-				onContentSizeChange={handleContentSizeChange}>
+				onContentSizeChange={handleContentSizeChange}
+				onReducerStep={recorder.onReducerStep}>
 				<Instructions
 					title="onLayout and onContentSizeChange"
 					steps={[
@@ -296,6 +366,7 @@ export function ForwardedCallbacksScreen() {
 export function FocusMoveScreen() {
 	const { handleLayout, handleContentSizeChange, summary } =
 		useScrollMeasurements()
+	const recorder = useStepRecorder('focus-move')
 	const topFieldRef = useRef<TextInput>(null)
 	const bottomFieldRef = useRef<TextInput>(null)
 	const [focusSwitchDelayMs, setFocusSwitchDelayMs] = useState(
@@ -316,6 +387,7 @@ export function FocusMoveScreen() {
 	return (
 		<View style={styles.root}>
 			<MeasurementBar summary={summary}>
+				{recorder.buttons}
 				<BarButton
 					text={`Top → Bottom after ${focusSwitchDelayMs}ms`}
 					onPress={handleFocusTopThenBottom}
@@ -333,7 +405,8 @@ export function FocusMoveScreen() {
 				bottomOffset={BOTTOM_OFFSET}
 				contentContainerStyle={styles.content}
 				onLayout={handleLayout}
-				onContentSizeChange={handleContentSizeChange}>
+				onContentSizeChange={handleContentSizeChange}
+				onReducerStep={recorder.onReducerStep}>
 				<Instructions
 					title="Focus moves to another field"
 					steps={[
@@ -362,15 +435,17 @@ export function FocusMoveScreen() {
 export function GrowingFieldScreen() {
 	const { handleLayout, handleContentSizeChange, summary } =
 		useScrollMeasurements()
+	const recorder = useStepRecorder('growing-field')
 
 	return (
 		<View style={styles.root}>
-			<MeasurementBar summary={summary} />
+			<MeasurementBar summary={summary}>{recorder.buttons}</MeasurementBar>
 			<KeyboardAvoidingScroll
 				bottomOffset={BOTTOM_OFFSET}
 				contentContainerStyle={styles.content}
 				onLayout={handleLayout}
-				onContentSizeChange={handleContentSizeChange}>
+				onContentSizeChange={handleContentSizeChange}
+				onReducerStep={recorder.onReducerStep}>
 				<Instructions
 					title="The field or the keyboard grows"
 					steps={[
@@ -395,6 +470,7 @@ export function GrowingFieldScreen() {
 export function ManyFieldsScreen() {
 	const { handleLayout, handleContentSizeChange, summary } =
 		useScrollMeasurements()
+	const recorder = useStepRecorder('many-fields')
 	const fieldRefs = useRef<(TextInput | null)[]>([])
 	const [focusedIndex, setFocusedIndex] = useState<number | null>(null)
 
@@ -422,6 +498,7 @@ export function ManyFieldsScreen() {
 	return (
 		<View style={styles.root}>
 			<MeasurementBar summary={`${summary}\n${focusSummary}`}>
+				{recorder.buttons}
 				<BarButton text="↑ Previous field" onPress={handleFocusPrevious} />
 				<BarButton text="↓ Next field" onPress={handleFocusNext} />
 			</MeasurementBar>
@@ -429,7 +506,8 @@ export function ManyFieldsScreen() {
 				bottomOffset={BOTTOM_OFFSET}
 				contentContainerStyle={styles.content}
 				onLayout={handleLayout}
-				onContentSizeChange={handleContentSizeChange}>
+				onContentSizeChange={handleContentSizeChange}
+				onReducerStep={recorder.onReducerStep}>
 				<Instructions
 					title={`${MANY_FIELDS_COUNT} fields and focus buttons`}
 					steps={[

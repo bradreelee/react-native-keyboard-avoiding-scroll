@@ -5,8 +5,9 @@ import {
 	type FocusedField,
 	type KeyboardAvoidingEffect,
 	type KeyboardAvoidingEvent,
-	type KeyboardAvoidingState,
 } from '../keyboard-avoiding-scroll-reducer'
+import type { KeyboardAvoidingStep } from '../keyboard-avoiding-recording'
+import { expectStepInvariants } from './invariants'
 
 /*
  * Property-based tests: random event sequences, folded through the reducer,
@@ -16,7 +17,6 @@ import {
  */
 
 const ENV = { bottomOffset: 16, windowHeight: 800 }
-const LAYOUT_EPSILON = 1
 
 const fieldArb: fc.Arbitrary<FocusedField> = fc.record({
 	target: fc.integer({ min: 1, max: 4 }),
@@ -80,13 +80,6 @@ const eventArb: fc.Arbitrary<KeyboardAvoidingEvent> = fc.oneof(
 	}),
 )
 
-type Step = {
-	before: KeyboardAvoidingState
-	event: KeyboardAvoidingEvent
-	after: KeyboardAvoidingState
-	effects: KeyboardAvoidingEffect[]
-}
-
 /**
  * One generated input. A `bottomOffsetChanged` event comes with the new
  * offset, which every later event is reduced with as well.
@@ -107,7 +100,7 @@ const inputArb: fc.Arbitrary<Input> = fc.oneof(
 	},
 )
 
-function runAll(inputs: Input[]): Step[] {
+function runAll(inputs: Input[]): KeyboardAvoidingStep[] {
 	let state = createInitialKeyboardAvoidingState()
 	let env = ENV
 	return inputs.map(({ event, bottomOffset }) => {
@@ -115,7 +108,7 @@ function runAll(inputs: Input[]): Step[] {
 			env = { ...env, bottomOffset }
 		}
 		const step = reduceKeyboardAvoidingScroll(state, event, env)
-		const result = { before: state, event, after: step.state, effects: step.effects }
+		const result = { before: state, event, env, state: step.state, effects: step.effects }
 		state = step.state
 		return result
 	})
@@ -124,69 +117,13 @@ function runAll(inputs: Input[]): Step[] {
 const eventsArb = fc.array(inputArb, { maxLength: 60 })
 const RUNS = { numRuns: 2000 }
 
-describe('reducer invariants over random event sequences', () => {
-	test('the spacer height is never negative', () => {
-		fc.assert(
-			fc.property(eventsArb, events => {
-				for (const { after } of runAll(events)) {
-					expect(after.spacer.height).toBeGreaterThanOrEqual(0)
-				}
-			}),
-			RUNS,
-		)
-	})
-
-	test('a closed keyboard leaves no pending scroll and no spacer', () => {
-		fc.assert(
-			fc.property(eventsArb, events => {
-				for (const { event, after } of runAll(events)) {
-					if (event.type === 'keyboard' && event.height <= 0) {
-						expect(after.phase.type).toBe('stable')
-						expect(after.spacer.height).toBe(0)
-					}
-				}
-			}),
-			RUNS,
-		)
-	})
-
-	test('an upward scroll never goes past the measured scroll range', () => {
-		fc.assert(
-			fc.property(eventsArb, events => {
-				for (const { event, after, effects } of runAll(events)) {
-					const scrollY = 'scrollY' in event ? event.scrollY : 0
-					const range = Math.max(
-						0,
-						after.layout.contentHeight - after.layout.viewportHeight,
-					)
-					for (const effect of effects) {
-						if (effect.type === 'scrollTo' && effect.y > scrollY) {
-							expect(effect.y).toBeLessThanOrEqual(range + LAYOUT_EPSILON)
-						}
-					}
-				}
-			}),
-			RUNS,
-		)
-	})
-
-	test('a resume from an earlier focus wait never ends the current one', () => {
-		fc.assert(
-			fc.property(eventsArb, events => {
-				for (const { before, event, after } of runAll(events)) {
-					if (
-						event.type === 'resume' &&
-						event.waitReason === 'focusRemeasure' &&
-						before.phase.type === 'awaitingFocusMeasurement' &&
-						event.requestId !== before.phase.requestId
-					) {
-						expect(after.phase).toEqual(before.phase)
-					}
-				}
-			}),
-			RUNS,
-		)
-	})
+test('every step keeps the invariants over random event sequences', () => {
+	fc.assert(
+		fc.property(eventsArb, events => {
+			runAll(events).forEach(expectStepInvariants)
+		}),
+		RUNS,
+	)
 })
 
 describe('two focus changes before the first measurement returns', () => {

@@ -17,6 +17,7 @@ import {
 } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { useKeyboardAvoidingScroll } from './use-keyboard-avoiding-scroll'
+import type { KeyboardAvoidingStep } from './keyboard-avoiding-recording'
 
 /**
  * ScrollView props this component cannot honour:
@@ -80,6 +81,14 @@ export type KeyboardAvoidingScrollProps<
 	ScrollViewComponent?: C
 	/** The underlying ScrollView, for `scrollTo`, `scrollToEnd` and so on. */
 	ref?: Ref<KeyboardAvoidingScrollRef<C>>
+	/**
+	 * Called on the JS thread after every reducer turn, with the state before
+	 * and after, the event, the env and the effects. Collect the steps on a
+	 * device and replay them in a test with `replayKeyboardAvoidingSteps`.
+	 * For development: while it is set, every keyboard frame also hops to the
+	 * JS thread.
+	 */
+	onReducerStep?: (step: KeyboardAvoidingStep) => void
 }
 
 /** The props as the implementation reads them, whatever `C` is. */
@@ -142,6 +151,7 @@ function KeyboardAvoidingScrollImpl({
 	scrollViewStyle,
 	onLayout,
 	onContentSizeChange,
+	onReducerStep,
 	ref,
 	scrollEventThrottle = 16,
 	...scrollViewProps
@@ -155,6 +165,7 @@ function KeyboardAvoidingScrollImpl({
 		spacerStyle,
 	} = useKeyboardAvoidingScroll({
 		bottomOffset,
+		onReducerStep,
 	})
 
 	const [viewportHeight, setViewportHeight] = useState(0)

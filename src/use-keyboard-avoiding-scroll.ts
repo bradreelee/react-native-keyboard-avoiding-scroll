@@ -24,6 +24,7 @@ import {
 	createInitialKeyboardAvoidingState,
 	reduceKeyboardAvoidingScroll,
 } from './keyboard-avoiding-scroll-reducer'
+import type { KeyboardAvoidingStep } from './keyboard-avoiding-recording'
 
 /**
  * Whether a `wait` re-measures the focused input before its `resume`. No
@@ -41,13 +42,20 @@ const REMEASURES_FOCUS: Record<KeyboardAvoidingWaitReason, boolean> = {
 
 type UseKeyboardAvoidingScrollParams = {
 	bottomOffset: number
+	/**
+	 * Called on the JS thread after every reducer turn. Meant for recording a
+	 * session on a device and replaying it in a test; while it is set, every
+	 * keyboard frame also hops to the JS thread.
+	 */
+	onReducerStep?: (step: KeyboardAvoidingStep) => void
 }
 
 export function useKeyboardAvoidingScroll({
 	bottomOffset,
+	onReducerStep,
 }: UseKeyboardAvoidingScrollParams) {
 	const { send, scrollViewAnimatedRef, spacerStyle, syncScrollViewTarget } =
-		useKeyboardAvoidingActor({ bottomOffset })
+		useKeyboardAvoidingActor({ bottomOffset, onReducerStep })
 
 	const handleLayout = useCallback(
 		(event: LayoutChangeEvent) => {
@@ -112,6 +120,7 @@ export function useKeyboardAvoidingScroll({
  */
 function useKeyboardAvoidingActor({
 	bottomOffset,
+	onReducerStep,
 }: UseKeyboardAvoidingScrollParams) {
 	const { height: windowHeight } = useWindowDimensions()
 	const { input, update: updateFocusedInputAsync } =
@@ -196,19 +205,42 @@ function useKeyboardAvoidingActor({
 		}
 	}, [scheduleWaitOnJS, scrollViewAnimatedRef])
 
+	// The listener is read through a ref so a new function on every render
+	// does not recreate dispatchOnUI. Only whether one is set is captured.
+	const onReducerStepRef = useRef(onReducerStep)
+	onReducerStepRef.current = onReducerStep
+	const reportsSteps = onReducerStep !== undefined
+	const reportStepOnJS = useCallback((step: KeyboardAvoidingStep) => {
+		onReducerStepRef.current?.(step)
+	}, [])
+
 	const dispatchOnUI = useCallback((event: KeyboardAvoidingEvent) => {
 		'worklet'
 
-		const result = reduceKeyboardAvoidingScroll(
-			machineState.value,
-			event,
-			{ bottomOffset, windowHeight },
-		)
+		const before = machineState.value
+		const env = { bottomOffset, windowHeight }
+		const result = reduceKeyboardAvoidingScroll(before, event, env)
 		machineState.value = result.state
+		if (reportsSteps) {
+			scheduleOnRN(reportStepOnJS, {
+				before,
+				event,
+				env,
+				state: result.state,
+				effects: result.effects,
+			})
+		}
 		for (const effect of result.effects) {
 			runEffectOnUI(effect)
 		}
-	}, [bottomOffset, machineState, runEffectOnUI, windowHeight])
+	}, [
+		bottomOffset,
+		machineState,
+		reportStepOnJS,
+		reportsSteps,
+		runEffectOnUI,
+		windowHeight,
+	])
 
 	const publishResumeOnUI = useCallback((
 		waitReason: KeyboardAvoidingWaitReason,

@@ -76,6 +76,7 @@ All `ScrollView` props are passed through, except the ones listed under
 | `scrollViewStyle`       | `StyleProp<ViewStyle>`                   |         | Style of the ScrollView itself.                                |
 | `ScrollViewComponent`   | `ComponentType<ScrollViewProps>`         |         | Rendered instead of React Native's ScrollView. See below.      |
 | `ref`                   | `Ref<KeyboardAvoidingScrollRef>`         |         | The underlying ScrollView (`scrollTo`, `scrollToEnd`).         |
+| `onReducerStep`         | `(step: KeyboardAvoidingStep) => void`   |         | Called after every reducer turn. For recording sessions; see below. |
 
 `onContentSizeChange` reports a height that includes the keyboard spacer.
 
@@ -143,6 +144,35 @@ It has three phases:
 - `awaitingScrollRange`: the target is known but the content cannot scroll
   that far yet; the spacer grows and the reducer waits for the layout to
   include it.
+
+### Recording a session and replaying it in a test
+
+The reducer's inputs and outputs are plain data, so a session on a device can
+become a test. Pass `onReducerStep` to collect each turn: the state before and
+after, the event, the env (`bottomOffset`, `windowHeight`) and the effects.
+
+```tsx
+const steps = useRef<KeyboardAvoidingStep[]>([])
+
+<KeyboardAvoidingScroll onReducerStep={__DEV__ ? step => steps.current.push(step) : undefined}>
+```
+
+Share `JSON.stringify({ version: 1, steps: steps.current })` from the device,
+then replay it against the current reducer:
+
+```ts
+import { replayKeyboardAvoidingSteps } from 'react-native-keyboard-avoiding-scroll'
+
+const replayed = replayKeyboardAvoidingSteps(recording.steps)
+```
+
+Replay starts from the first step's `before` state, so a recording can start
+in the middle of a session. Leave `onReducerStep` unset in production: while
+it is set, every keyboard frame also hops to the JS thread.
+
+The QA screens in the example have "Record" and "Share" buttons that do this.
+Recordings saved under `src/__tests__/recordings` are replayed by the test
+suite, and every step must keep the reducer's invariants.
 
 ## Supported scope
 
