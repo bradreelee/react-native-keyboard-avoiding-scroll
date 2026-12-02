@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 import { findNodeHandle, type LayoutChangeEvent } from 'react-native'
 import {
 	type FocusedInputLayoutChangedEvent,
@@ -208,7 +208,9 @@ function useKeyboardAvoidingActor({
 	// The listener is read through a ref so a new function on every render
 	// does not recreate dispatchOnUI. Only whether one is set is captured.
 	const onReducerStepRef = useRef(onReducerStep)
-	onReducerStepRef.current = onReducerStep
+	useLayoutEffect(() => {
+		onReducerStepRef.current = onReducerStep
+	}, [onReducerStep])
 	const reportsSteps = onReducerStep !== undefined
 	const reportStepOnJS = useCallback((step: KeyboardAvoidingStep) => {
 		onReducerStepRef.current?.(step)
@@ -260,10 +262,14 @@ function useKeyboardAvoidingActor({
 	// The callbacks form a cycle: scheduleWaitOnJS -> publishResumeOnUI ->
 	// dispatchOnUI -> runEffectOnUI -> scheduleWaitOnJS. scheduleWaitOnJS is
 	// created first, so it cannot list publishResumeOnUI as a dependency. It
-	// reads this ref instead, which is refreshed on every render.
-	publishResumeOnUIRef.current = (reason, requestId) => {
-		scheduleOnUI(publishResumeOnUI, reason, requestId)
-	}
+	// reads this ref instead, refreshed after each commit that changes it.
+	// A resume that arrives before that goes through the previous callback,
+	// which reduces into the same state with the previous env.
+	useLayoutEffect(() => {
+		publishResumeOnUIRef.current = (reason, requestId) => {
+			scheduleOnUI(publishResumeOnUI, reason, requestId)
+		}
+	}, [publishResumeOnUI])
 
 	const send = useCallback(
 		(event: KeyboardAvoidingEvent) => {
